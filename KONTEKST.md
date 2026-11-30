@@ -54,6 +54,7 @@ Firmware sterownika poziomu paliwa **MonitorUp.pl** (www.monitorup.pl) na płytc
 
 ## Stan na 19.11.2026 (0.6.0-dev – NIEWYDANA, wgrana na płytkę testową przez USB, karta #179)
 Chmura Zdalio zamiast MQTT dla BMS – opis w FUNKCJE.md (0.6.0-dev) i w planie karty #179. Na płytce (MU-2611-0002, `hw_id` 4MN682PJPCX): start OK, ustawienia i dane fabryczne zachowane, `PROV-CLOUDTEST` → DNS/TCP/TLS OK, logowanie odrzucone (brak konta na brokerze). Pełny test chmury (polecenia, OTA, rotate, cfg) czeka na konto urządzenia i konto testowe mostu na brokerze oraz na hasło panelu płytki na Pi (`MA_PASS`).
+- 30.11.2026 (#139, w 0.6.0-dev): skasowanie alarmu od razu kończy NAGŁY SPADEK (`statsDropAck()` w stats.cpp, wołane z `alarmAck()`); okno wykrywania od `st[i].dropFromMin` (minuta po skasowaniu). Na płytce NIE sprawdzone – płytka odłączona od Pi masim (brak USB i strony od 25.11).
 - Polecenia USB bez zatrzymywania usługi logu na masim: `printf "PROV-INFO\n" > /dev/serial/by-id/*94:A9:90:2B:4A:CC*`, odpowiedź w `/var/lib/monitorapp-sim/serial/<data>.log`.
 - `verifyRollbackLater()` zwraca true (cloud.cpp): nowy program po OTA potwierdza `cloudBootCheck()` – po OTA lokalnym od razu, po OTA z chmury dopiero po połączeniu z chmurą.
 - Produkcja: `produkcja.py 1.3` (repo rejestr-produkcji) – konto brokera, `iot.register_produced('e-tank')`, test `PROV-CLOUDTEST`; do czasu typu `e-tank` w Zdalio (#182) tylko `--bez-zdalio`.

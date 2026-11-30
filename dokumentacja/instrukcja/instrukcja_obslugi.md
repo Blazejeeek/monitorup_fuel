@@ -60,7 +60,7 @@ Panel w drzwiach obudowy zawiera trzy kontrolki stanu, przycisk kasowania alarmu
 ### 3.3 Sygnał akustyczny i kasowanie alarmu
 
 - Sygnalizator akustyczny włącza się przy stanach ALARM oraz przy awarii czujnika i pracuje w rytmie migającej kontrolki. Przy poziomie minimalnym sygnalizator nie działa.
-- Przycisk **KASOWANIE ALARMU** wycisza sygnalizator i potwierdza alarm. Kontrolka ALARM świeci dalej, dopóki przyczyna nie ustąpi.
+- Przycisk **KASOWANIE ALARMU** wycisza sygnalizator i potwierdza alarm. Kontrolka ALARM świeci dalej, dopóki przyczyna nie ustąpi. Wyjątek: nagły spadek poziomu – skasowanie kończy ten stan i przywraca wskazanie aktualnego poziomu.
 - Wystąpienie nowego, poważniejszego stanu ponownie włącza sygnalizator.
 - Alarm można też skasować ze strony WWW, przez Modbus, API lub z aplikacji Zdalio.
 - Tryb kasowania (ręczny lub automatyczny po powrocie poziomu do normy) oraz przypomnienie po zadanym czasie ustawia się w konfiguracji (rozdz. 7.6).
@@ -172,6 +172,8 @@ Progi wyrażone są w % wysokości zbiornika (podgląd w cm). Fabrycznie: hister
 ### 7.5 Nagły spadek poziomu (Ustawienia → Statystyki)
 
 Alarm zadziała, gdy poziom spadnie o zadaną wartość w zadanym czasie (fabrycznie 3 cm w 10 min). W oknie nocnym (fabrycznie 22:00–6:00) obowiązuje czulszy próg (1 cm). Tankowanie jest rozpoznawane automatycznie i nie powoduje fałszywych alarmów.
+
+Stan NAGŁY SPADEK trwa do skasowania alarmu. Skasowanie od razu kończy ten stan – kontrolki, wyświetlacz i strona pokazują stan wynikający z aktualnego poziomu (np. NORMA albo POZIOM MINIMALNY). Dalszy spadek o zadaną wartość, liczony od poziomu w chwili skasowania, uruchomi alarm ponownie.
 
 ### 7.6 Kasowanie i usterka zbiorcza
 

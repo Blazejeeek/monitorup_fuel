@@ -53,7 +53,8 @@ void alarmAck(uint8_t src) {
   const bool sensorF = faultBits() & FAULT_SENSOR;
   if (!alarmActive && !sensorF) return;
   bool changed = false;
-  if (alarmActive && !alarmAcked) { alarmAcked = true; changed = true; }   // kasuje tez zatrzasniety NAGLY SPADEK
+  if (statsDropAck()) changed = true;                                     // 0.6.0: NAGLY SPADEK konczy sie od razu (#139)
+  if (alarmActive && !alarmAcked) { alarmAcked = true; changed = true; }
   if (!buzzSilenced) { buzzSilenced = true; changed = true; }
   if (!changed) return;
   ackTime = millis();

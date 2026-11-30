@@ -30,6 +30,7 @@ struct TankStats {
   uint32_t dropT, dropLastMin;
   uint32_t suspendUntil;        // epoch: wstrzymanie alarmu naglego spadku
   uint32_t refEndMin;           // minuta zakonczenia ostatniego tankowania (0.5.1: okno wykrywania tankowania od tej chwili)
+  uint32_t dropFromMin;         // 0.6.0: po skasowaniu naglego spadku okno wykrywania liczone od tej minuty (tylko nowe odczyty)
 };
 
 extern TankStats st[TANK_COUNT];
@@ -42,5 +43,6 @@ bool statForecastWarn(uint8_t i);
 void statsBegin();
 void statsMinute(uint32_t m);
 void statsDropClear(bool acked);
+bool statsDropAck();               // 0.6.0: skasowanie konczy NAGLY SPADEK od razu - wskazanie wraca do aktualnego poziomu
 void statsSuspend(uint8_t i, uint16_t minutes);
 void statsLevelReset(const char *why);   // 0.5.3: zmiana przeliczania poziomu - bez falszywego tankowania / naglego spadku

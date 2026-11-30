@@ -201,14 +201,16 @@ void statsMinute(uint32_t m) {        // m = zamknieta minuta (epoch/60)
 
     // nagly spadek
     if (!x.dropEn || s.refilling || now < s.suspendUntil) continue;
-    float mxT = histMinMax(i, m - x.dropMin, m, true);
+    if (s.dropFromMin > m) continue;                          // 0.6.0: tuz po skasowaniu - czekaj na nowe odczyty
+    const uint32_t fromT = max(m - x.dropMin, s.dropFromMin);
+    float mxT = histMinMax(i, fromT, m, true);
     bool hit = !isnan(mxT) && mxT - cur >= x.dropCm;
     float amount = hit ? mxT - cur : 0;
     if (!hit && x.nightEn) {
       bool night = x.nightFrom > x.nightTo ? (tm.tm_hour >= x.nightFrom || tm.tm_hour < x.nightTo)
                                            : (tm.tm_hour >= x.nightFrom && tm.tm_hour < x.nightTo);
       if (night) {
-        float mx60 = histMinMax(i, m - 60, m, true);
+        float mx60 = histMinMax(i, max(m - 60, s.dropFromMin), m, true);
         if (!isnan(mx60) && mx60 - cur >= x.nightCm) { hit = true; amount = mx60 - cur; }
       }
     }
@@ -233,6 +235,24 @@ void statsDropClear(bool acked) {
     }
     if (s.drop && !cfg.tx[i].dropEn) s.drop = false;
   }
+}
+
+// 0.6.0 (#139): skasowanie alarmu konczy NAGLY SPADEK od razu, wskazanie wraca do stanu z aktualnego poziomu.
+// Okno wykrywania liczone od nastepnej pelnej minuty - poziom sprzed skasowania nie wlaczy alarmu ponownie,
+// dalszy spadek o zadana wartosc (od poziomu w chwili skasowania) uruchomi nowy alarm.
+bool statsDropAck() {
+  bool any = false;
+  for (uint8_t i = 0; i < TANK_COUNT; i++) {
+    TankStats &s = st[i];
+    if (!s.drop) continue;
+    s.drop = false;
+    s.dropFromMin = curMin + 1;
+    const TankState t = tankGet(i);
+    logEvent("ALARM", String(cfg.tankName[i]) + ": skasowano nagły spadek poziomu – " +
+             (t.valid ? "aktualny poziom " + numPL(t.cm, 1) + " cm, stan " : String("stan ")) + statePanelName(t.state));
+    any = true;
+  }
+  return any;
 }
 
 // 0.5.3: kalibracja, gestosc, zakres czujnika lub tabela pradu zmieniaja przeliczony poziom skokowo.

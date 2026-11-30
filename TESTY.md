@@ -70,7 +70,7 @@ Dodatkowo, ręcznie przy płytce:
 
 | Objaw | Przyczyna | Co zrobić |
 |---|---|---|
-| Testy 3/4 pokazują NAGŁY SPADEK | Alarm spadku jest **zatrzaskiwany** – trwa do skasowania i 30 min bez dalszego spadku, ma pierwszeństwo przed innymi stanami | testy 1–4 przy `dropen.py 0`; na koniec `dropen.py 1` |
+| Testy 3/4 pokazują NAGŁY SPADEK | Alarm spadku jest **zatrzaskiwany** – trwa do skasowania (od 0.6.0 skasowanie kończy go od razu), ma pierwszeństwo przed innymi stanami | testy 1–4 przy `dropen.py 0`; na koniec `dropen.py 1` |
 | Spadek poziomu nie włącza NAGŁEGO SPADKU | Po każdym wzroście poziomu sterownik uznaje **tankowanie** (`stats.refilling` = true) i wstrzymuje alarm spadku do 15 min bez wzrostu; spadek jest sprawdzany co minutę | po wzroście czekać na `refilling` = false (robi to `droptest.sh`) |
 | Zadane 2 mA daje 3,9 mA, zadane 22 mA daje 20,06 mA | Zadajnik w trybie **XMT (pasywnym)** daje tylko 4,05–20,05 mA | usterkę czujnika (< 3,6 / > 21 mA) sprawdzać ręcznie – testy 6 i 7 |
 | Chwilowy „BŁĄD CZUJNIKA” przy zmianie prądu | Połączenie Pi z zadajnikiem chwilowo przerywa pętlę (ok. 2 s), potem stany pośrednie | po zmianie czekać ≥ 25 s; zdarzenia z tej chwili pomijać |

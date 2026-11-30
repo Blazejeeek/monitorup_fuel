@@ -24,7 +24,7 @@ Repozytorium: https://github.com/Blazejeeek/monitorup_fuel (gałąź `dev`). Kar
 
 **Alarmy i wyjścia**
 - Tryb alarmu do wyboru: **zbiornik ppoż. wody** (KRYTYCZNY ≤ 90 %, MINIMALNY ≤ 95 %, ZA DUŻY ≥ 98 %), **zbiornik ppoż. paliwa** (80 / 90 / 95 %) albo **własne** progi w % wysokości zbiornika; histereza [cm], opóźnienie.
-- Alarm nagłego spadku (wyciek / kradzież): spadek o Y cm w T min, okno nocne z czulszym progiem.
+- Alarm nagłego spadku (wyciek / kradzież): spadek o Y cm w T min, okno nocne z czulszym progiem. Od 0.6.0 skasowanie od razu kończy ten stan i przywraca wskazanie aktualnego poziomu.
 - Wyjścia na stałe: WY1 POPRAWNY (kontrolka zielona), WY2 MINIMALNY (pomarańczowa), WY3 KRYTYCZNY (czerwona), WY4 buzer (alarm WY3 lub błąd czujnika, gra w rytmie czerwonej kontrolki, wyciszenie wejściem IN1, stroną, Modbus, MQTT), WY5 przekaźnik usterki zbiorczej (zasilony = brak usterki).
 - Usterka zbiorcza – wybór przyczyn w Ustawieniach → Wyjścia, z podglądem na żywo: błąd czujnika, ADS1115, karta SD (domyślnie), a także czas nieustawiony, brak sieci, brak połączenia MQTT, PCF8575.
 - Czerwona kontrolka (WY3): świeci ciągle – poziom krytyczny; miga 1× na sekundę – ZA DUŻY (przepełnienie); 2× na sekundę – NAGŁY SPADEK; 3× na sekundę – usterka czujnika (zielona i pomarańczowa zgaszone, buzer).
@@ -63,6 +63,7 @@ Repozytorium: https://github.com/Blazejeeek/monitorup_fuel (gałąź `dev`). Kar
 - Ustawienia zapisane przez nowszą wersję (dłuższy blok) wczytują się bez utraty (znany prefiks) – warunek bezpiecznego cofnięcia wersji.
 - Produkcja: `PROV-INFO` z `hw_id` i stanem chmury, `PROV-CLOUDTEST [0]` – chmura włączona tylko w RAM na 5 min (test stanowiska).
 - `FW_NUM` przeniesiony do `hw.h` (60).
+- **Kasowanie przy nagłym spadku** (#139, 30.11.2026): skasowanie alarmu (DI1, strona, Modbus, chmura, API) od razu kończy stan NAGŁY SPADEK – kontrolki, buzer, OLED, strona, Modbus i API pokazują stan z aktualnego poziomu (NORMA / POZIOM MINIMALNY / POZIOM KRYTYCZNY…), w dzienniku wpis z aktualnym poziomem. Okno wykrywania liczy się od skasowania, więc dalszy spadek o zadaną wartość uruchamia nowy alarm. Wcześniej NAGŁY SPADEK trwał po skasowaniu jeszcze 30 min bez dalszego spadku.
 
 ### 0.5.6-dev – w przygotowaniu (karta #177, rejestr produkcji)
 - **Dane fabryczne egzemplarza** (osobna pamięć `fab`, nie kasują jej ustawienia fabryczne, reset DOWNLOAD, kopia ustawień ani aktualizacja): numer seryjny MU-RRMM-NNNN, wersja sprzętu, data produkcji, indywidualne hasło Wi-Fi (AP), hasło startowe panelu (tylko skrót), dane chmury MonitorUp.pl (na przyszłość), fabryczna kalibracja prądu A4. Kopia numeru z CRC w EEPROM 24C02 (adres 232).
