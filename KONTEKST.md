@@ -52,6 +52,13 @@ Firmware sterownika poziomu paliwa **MonitorUp.pl** (www.monitorup.pl) na płytc
 - Wycofanie zmiany na `dev` bez przepisywania historii: `git revert <commit>`.
 - Gotowe pliki `.bin` każdej wersji są też w załącznikach karty #139.
 
+## Stan na 01.12.2026 (0.6.6-dev – wersja do produkcji BEZ chmury, wgrana na płytkę testową OTA 15:40)
+- Chmura wyłączona w kompilacji: `CLOUD_EN 0` (hw.h), `cloud.cpp` = puste funkcje w `#else`. Przywrócenie w kolejnej wersji: `CLOUD_EN 1` + zakładka/teksty (JS pokazuje chmurę, gdy `/api/v1/status` ma obiekt `cloud`).
+- Bez `verifyRollbackLater()` rdzeń sam potwierdza program po OTA (sprawdzone restartem).
+- 0.6.3–0.6.5: hasło z naklejki bez wymuszonej zmiany; strona uproszczona (bez przecinków, bez wykresu 24 h, OUT1–5/DI1, alarmy tylko Własne); SD tylko 30 dni (`LOG_KEEP_DAYS`).
+- Produkcja: produkcja.py 1.7 (MU `"zdalio": False` – bez konta, kodu i testu chmury, naklejka z QR Wi-Fi), sejf haseł, `--stanowisko-testowe`.
+- Płytka testowa MU-2611-0002: USB często odpada (niedobór zasilania Pi) – wgrywanie OTA przez Wi-Fi działa (MA_PASS = hasło stanowiska z 13:33).
+
 ## Stan na 01.12.2026 (0.6.2-dev – NIEWYDANA, wgrana na płytkę testową przez USB 14:29)
 - 0.6.2-dev: mDNS `monitorup-xxxx.local` per egzemplarz (`netMdnsName()` w net.cpp) – adres na naklejce dostępowej (rejestr-produkcji `tools/etykiety.py`).
 - Rejestr produkcji: sejf haseł (escrow RSA), `--stanowisko-testowe`, nowe naklejki 50×40 (produkcja.py 1.6+).
