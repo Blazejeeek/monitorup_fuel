@@ -106,7 +106,7 @@ function render(s){S=s;let html='',al=[];
  ${n.mdns?`<span>Adres <b>${esc(n.mdns)}</b></span>`:''}
  <span><i class="dot ${n.ap.on?'g':''}"></i>AP <b>${n.ap.on?esc(n.ap.ssid)+' ('+n.ap.cl+')':'wyłączony'}</b></span>
  <span><i class="dot ${s.sd.ok?'g':''}"></i>SD <b>${s.sd.ok?(s.sd.totalMB-s.sd.usedMB)+' MB wolne':'brak karty'}</b></span>
- <span><i class="dot ${s.cloud&&(s.cloud.st=='ok'||s.cloud.st=='noack')?'g':''}"></i>Chmura <b>${s.cloud?(s.cloud.en?((s.cloud.st=='ok'||s.cloud.st=='noack')?'online':'offline'):'wyłączona'):''}</b></span><span>Modbus <b>${s.mb}</b></span>
+ ${s.cloud?`<span><i class="dot ${(s.cloud.st=='ok'||s.cloud.st=='noack')?'g':''}"></i>Chmura <b>${s.cloud.en?((s.cloud.st=='ok'||s.cloud.st=='noack')?'online':'offline'):'wyłączona'}</b></span>`:''}<span>Modbus <b>${s.mb}</b></span>
  <span>Praca <b>${Math.floor(up/86400)?Math.floor(up/86400)+' d ':''}${Math.floor(up%86400/3600)} h ${Math.floor(up%3600/60)} min</b></span>${s.sn?`<span>SN <b>${esc(s.sn)}</b></span>`:''}<span>v<b>${s.fw}</b></span>`;
  if(window.onStatus)window.onStatus(s)}
 async function tick(){try{const r=await api('/api/v1/status');render(await r.json())}catch(e){if(e!==0)$('sb').textContent='Brak połączenia z urządzeniem…'}}
@@ -253,8 +253,8 @@ async function save(obj,msg){const j=await post('/api/v1/config',obj);if(j.reboo
 async function cfgLoad(){C=await (await api('/api/v1/config')).json()}
 const TABS=[['siec','Sieć'],['przetworniki','Przetworniki'],['alarmy','Alarmy'],['wyjscia','Wyjścia'],['statystyki','Statystyki'],['czas','Data i czas'],['logi','Logi'],['chmura','Chmura'],['mail','Powiadomienia'],['modbus','Modbus'],['api','API'],['konto','Konto'],['system','System']];
 async function settingsShow(tab){window.onStatus=null;if(!C){$('sbody').innerHTML='<div class="card muted">Wczytywanie ustawień…</div>';try{await cfgLoad()}catch(e){$('sbody').innerHTML='<div class="card">Nie udało się wczytać ustawień. <a href="javascript:location.reload()">Odśwież stronę</a></div>';return}}
- $('snav').innerHTML=TABS.map(([k,t])=>`<a href="#ustawienia/${k}" class="${k==tab?'on':''}">${t}</a>`).join('');
- const fn=SET[tab]||SET.siec;$('sbody').innerHTML='';fn($('sbody'))}
+ $('snav').innerHTML=TABS.filter(([k])=>k!='chmura'||(S&&S.cloud)).map(([k,t])=>`<a href="#ustawienia/${k}" class="${k==tab?'on':''}">${t}</a>`).join('');
+ const fn=(tab=='chmura'&&!(S&&S.cloud))?SET.siec:SET[tab]||SET.siec;$('sbody').innerHTML='';fn($('sbody'))}
 const SET={};
 
 SET.siec=el=>{const n=S?S.net:{eth:{},wifi:{},ap:{}};
@@ -348,7 +348,7 @@ SET.alarmy=el=>{const t=C.tanks[0];const pc=t.pct||[10,20,95];el.innerHTML=`<div
  <p class="muted" style="font-size:12px">Progi w % wysokości zbiornika: krytyczny &lt; minimalny &lt; przepełnienie ≤ 100 %.</p></div>
  <div class="card"><h2>Sygnalizator akustyczny i kasowanie alarmu</h2>
  <p class="muted" style="font-size:13px">OSTRZEŻENIE (WY2): ciągłe – poziom minimalny, przerywane – awaria czujnika. ALARM (WY3): ciągłe – poziom krytyczny, przerywane – przepełnienie, przerywane szybkie – nagły spadek poziomu.</p>
- <p class="muted" style="font-size:13px">Sygnalizator akustyczny (WY4) włącza się przy stanach ALARM (poziom krytyczny, przepełnienie, nagły spadek poziomu) i przy awarii czujnika – w rytmie migającej kontrolki (poziom krytyczny: sygnał ciągły). Kasowanie: przycisk KASOWANIE ALARMU na wejściu <b>DI1</b>, a także strona, Modbus, chmura Zdalio, API. Kontrolki świecą do ustąpienia przyczyny; nagły spadek poziomu trwa do skasowania – skasowanie kończy ten stan i przywraca wskazanie aktualnego poziomu.</p>
+ <p class="muted" style="font-size:13px">Sygnalizator akustyczny (WY4) włącza się przy stanach ALARM (poziom krytyczny, przepełnienie, nagły spadek poziomu) i przy awarii czujnika – w rytmie migającej kontrolki (poziom krytyczny: sygnał ciągły). Kasowanie: przycisk KASOWANIE ALARMU na wejściu <b>DI1</b>, a także strona, Modbus, API. Kontrolki świecą do ustąpienia przyczyny; nagły spadek poziomu trwa do skasowania – skasowanie kończy ten stan i przywraca wskazanie aktualnego poziomu.</p>
  ${F.num('arm','Przypomnienie: ponowne włączenie sygnalizatora po [min] od skasowania (0 = wyłączone)',C.alarm.reminderMin,1)}</div></div>
  <div class="btns"><button class="btn" id="asv2">Zapisz</button></div>`;
  const PR={1:(t.presets||[])[0],2:(t.presets||[])[1]};
@@ -369,7 +369,7 @@ SET.wyjscia=el=>{const a=C.alarm;el.innerHTML=`<div class="card"><h2>Wyjścia (p
  <p class="muted" style="font-size:12px">Sygnalizacja jak na nakładce panelu. <b>STAN NORMALNY</b> – praca bez zakłóceń. <b>OSTRZEŻENIE</b>: ciągłe – poziom minimalny (zaplanować uzupełnienie), przerywane – awaria czujnika (wezwać serwis). <b>ALARM</b>: ciągłe – poziom krytyczny (uzupełnić zbiornik), przerywane – przepełnienie (wstrzymać napełnianie), przerywane szybkie – nagły spadek poziomu (sprawdzić szczelność). Sygnalizator akustyczny pracuje w rytmie migającej kontrolki przy stanach ALARM i awarii czujnika. Wejście DI1: przycisk KASOWANIE ALARMU.</p>
  <div class="btns"><button class="btn sec" id="otst">Test wyjść teraz</button></div></div>
  <div class="card" style="margin-top:16px"><h2>Usterka zbiorcza (WY5) – co ją wywołuje</h2><p class="muted" style="font-size:13px">Przekaźnik WY5 puszcza, gdy wystąpi którakolwiek z zaznaczonych przyczyn. Kolor kropki: stan teraz.</p>
- ${FAULTS.map(([b,t])=>`<label class="chk" style="display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer"><input type="checkbox" id="fm${b}" ${(a.faultMask??7)&b?'checked':''} style="width:auto"><i class="dot" id="fd${b}"></i>${t}</label>`).join('')}
+ ${FAULTS.filter(([b])=>b!=32||(S&&S.cloud)).map(([b,t])=>`<label class="chk" style="display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer"><input type="checkbox" id="fm${b}" ${(a.faultMask??7)&b?'checked':''} style="width:auto"><i class="dot" id="fd${b}"></i>${t}</label>`).join('')}
  <div class="btns"><button class="btn" id="fsv">Zapisz</button></div></div>
  <div class="card" style="margin-top:16px"><h2>Test wyjść przy starcie</h2>${F.chk('bte','Test przy włączeniu zasilania',a.bootTest)}
  <label>Wyjścia w teście</label><div class="outs">${[0,1,2,3,4].map(k=>`<label class="o" style="cursor:pointer"><input type="checkbox" id="bm${k}" ${a.bootMask>>k&1?'checked':''} style="width:auto"> WY${k+1}</label>`).join('')}</div>
@@ -401,7 +401,7 @@ SET.czas=el=>{const t=C.time;el.innerHTML=`<div class="grid"><div class="card"><
  $('tsv').onclick=()=>save({time:{ntp:B('tne'),server:V('ts1'),server2:V('ts2'),intervalMin:+V('tin')}})};
 
 SET.logi=el=>{el.innerHTML=`<div class="card" style="max-width:560px"><h2>Logi na karcie SD</h2>${F.num('lgi','Zapis pomiarów co [min] (1–60)',C.logs.intervalMin,1)}
- <p class="muted" style="font-size:12px">Sterownik przechowuje pomiary, dziennik zdarzeń i podsumowania z ostatnich 30 dni; starsze pliki usuwa sam. Dłuższa historia – chmura Zdalio. Pliki dzienne /logs/RRRR/MM/RRRR-MM-DD.csv (separator ;) otwierają się w Excelu.</p>
+ <p class="muted" style="font-size:12px">Sterownik przechowuje pomiary, dziennik zdarzeń i podsumowania z ostatnich 30 dni; starsze pliki usuwa sam. Pliki dzienne /logs/RRRR/MM/RRRR-MM-DD.csv (separator ;) otwierają się w Excelu.</p>
  <div class="btns"><button class="btn" id="lgs">Zapisz</button><button class="btn red" id="lgc">Usuń wszystkie logi</button></div></div>
  <div class="card" style="max-width:560px;margin-top:16px"><h2>Test karty SD</h2><p class="muted" style="font-size:13px">Sprawdza montowanie (20/10/4/1 MHz), typ i pojemność karty oraz zapis i odczyt pliku testowego.</p><div class="live" style="line-height:1.6"><b>Jak urządzenie pilnuje karty</b><br>Zamontowana karta jest sprawdzana co 10 s, a także przy każdym zapisie.<br>Bez karty urządzenie próbuje ją zamontować co 30 s.<br><b>Wyjęcie w trakcie pracy:</b> wykrycie w ciągu ok. 10 s albo przy najbliższym zapisie; zdarzenie „Utracono kartę SD”. Pomiar, alarmy i wyjścia działają dalej. Pomiary z czasu bez karty nie trafiają do logów; może przepaść ostatni wiersz zapisywany w chwili wyjęcia. Po włożeniu karta montuje się sama (do 30 s).<br><b>Uszkodzona partycja lub karta niesformatowana:</b> karta traktowana jak brak karty, ponowne próby co 30 s. Urządzenie nie formatuje karty samo – sformatuj ją w komputerze jako FAT32.<br><b>Pełna karta:</b> pliki starsze niż 30 dni są kasowane codziennie, a przy &lt; 10 % wolnego miejsca – najstarszy plik.<br>Brak karty może włączać usterkę zbiorczą (Ustawienia → Wyjścia).</div><div class="btns"><button class="btn sec" id="sdt">Testuj kartę</button></div><div class="live" id="sdr" style="display:none"></div></div>`;
  $('sdt').onclick=async()=>{$('sdr').style.display='';$('sdr').textContent='Testuję…';const r=await post('/api/v1/sd/test');
@@ -522,7 +522,7 @@ onhashchange();tick();setInterval(tick,1500);
 
 static const char MODBUS_CSV[] PROGMEM = R"CSV(typ;adres;adres_SCADA;nazwa;typ_danych;jednostka_opis
 FC04 rejestr wejsciowy;0;30001;Wersja programu;UINT16;20 = 0.2.0
-FC04 rejestr wejsciowy;1;30002;Status urzadzenia;UINT16 bity;b0 SD, b1 ADS1115, b2 RTC, b3 czas OK, b4 Ethernet, b5 WiFi, b6 chmura Zdalio połączona, b7 alarm aktywny, b8 alarm skasowany, b9 test wyjsc
+FC04 rejestr wejsciowy;1;30002;Status urzadzenia;UINT16 bity;b0 SD, b1 ADS1115, b2 RTC, b3 czas OK, b4 Ethernet, b5 WiFi, b6 rezerwa (0), b7 alarm aktywny, b8 alarm skasowany, b9 test wyjsc
 FC04 rejestr wejsciowy;2-3;30003;Czas pracy;UINT32;s
 FC04 rejestr wejsciowy;4;30005;Rok;UINT16;czas lokalny
 FC04 rejestr wejsciowy;5;30006;Miesiac;UINT16;1-12

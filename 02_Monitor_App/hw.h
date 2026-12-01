@@ -4,12 +4,13 @@
 #include <Wire.h>
 #include <freertos/semphr.h>
 
-#define FW_VERSION "0.6.5-dev"
-#define FW_NUM     65              // numer wersji: rejestr Modbus 0, info chmury, znacznik w obrazie (65 = 0.6.5)
-#define FW_NUM_STR "65"            // ten sam numer jako tekst (znacznik MUFWTAG1 w cloud.cpp)
+#define FW_VERSION "0.6.6-dev"
+#define FW_NUM     66              // numer wersji: rejestr Modbus 0, info chmury, znacznik w obrazie (66 = 0.6.6)
+#define FW_NUM_STR "66"            // ten sam numer jako tekst (znacznik MUFWTAG1 w cloud.cpp)
 // Najstarsza wersja, do ktorej chmura moze cofnac program (pierwsza z obsluga chmury Zdalio). Podnosimy ja w nowym
 // firmware, gdy starsza wersja ma luke bezpieczenstwa - cofniecie ponizej przejdzie wtedy tylko lokalnie albo przez USB.
 #define FW_MIN     "0.6.0"
+#define CLOUD_EN   0               // 0.6.6: chmura Zdalio wylaczona w wersji produkcyjnej (decyzja 01.12.2026); 1 = modul cloud.cpp aktywny
 #define FW_MIN_NUM 60
 #define HW_NAME    "MonitorUp B8M"   // nazwa plytki dla uzytkownika (0.6.4; PCB: KinCony B8M)
 #define HW_VERSION "1.0"           // wersja sprzetu MonitorUp na tej plytce

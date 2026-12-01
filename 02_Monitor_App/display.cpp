@@ -170,7 +170,11 @@ void oledNet() {
   String l1 = "ETH: " + String(!cfg.ethEn ? "wylaczony" : ethHasIp() ? ETH.localIP().toString().c_str() : (ETH.linkUp() ? "brak IP" : "brak kabla"));
   String l2 = "WiFi: " + String(!cfg.wifiEn ? "wylaczone" : wifiHasIp() ? (WiFi.localIP().toString() + " " + String(WiFi.RSSI()) + "dBm").c_str() : "laczenie...");
   String l3 = String(netMdnsName()) + ".local" + (apOn ? " +AP" : "");   // 0.6.2: adres z naklejki
+#if CLOUD_EN
   String l4 = "Chmura: " + cloudShortText();                  // 0.6.0
+#else
+  String l4 = "";
+#endif
   u8g2.drawStr(0, 18, l1.c_str());
   u8g2.drawStr(0, 26, l2.c_str());
   u8g2.drawStr(0, 34, l3.c_str());

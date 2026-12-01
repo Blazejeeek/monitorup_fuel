@@ -1,5 +1,7 @@
 // MonitorUp - polaczenie z chmura Zdalio (0.6.0, karta #179), opis w cloud.h
 #include "cloud.h"
+#include "hw.h"
+#if CLOUD_EN
 #include <WiFi.h>
 #include <WiFiClientSecure.h>
 #include <HTTPClient.h>
@@ -869,3 +871,26 @@ void cloudLoop() {
     }
   }
 }
+#else   // CLOUD_EN == 0 – wersja bez chmury: puste funkcje, ten sam interfejs (cloud.h)
+#include "config.h"
+extern "C" __attribute__((used)) const char MU_FW_TAG[] = "MUFWTAG1:" FW_NUM_STR ":" FW_VERSION ";";
+// bez verifyRollbackLater(): rdzen sam potwierdza nowy program po OTA (brak cofania przez chmure)
+void cloudBootCheck() {}
+void cloudBegin() { cfg.cloudEn = 0; }
+void cloudApply() { cfg.cloudEn = 0; }
+void cloudTest(uint16_t) {}
+void cloudLocalOta() {}
+void cloudLoop() {}
+void cloudOnLog(const char *, const String &) {}
+bool cloudConnected() { return false; }
+bool cloudFault() { return false; }
+uint8_t cloudState() { return CS_OFF; }
+const char *cloudStCode() { return "off"; }
+String cloudStatusText() { return "brak (wersja bez chmury)"; }
+String cloudShortText() { return "brak"; }
+String cloudHwId() { return ""; }
+String cloudHwLabel() { return ""; }
+int cloudOtaPct() { return -1; }
+bool cloudOtaBusy() { return false; }
+void cloudStatusJson(JsonObject o) { o["en"] = false; o["st"] = "off"; }
+#endif

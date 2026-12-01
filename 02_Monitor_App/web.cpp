@@ -256,7 +256,9 @@ static void hStatus() {
   d["ads"] = adsOk;
   d["pcf"] = pcfOk;
   d["fault"] = faultBits();
+#if CLOUD_EN
   cloudStatusJson(d["cloud"].to<JsonObject>());               // 0.6.0: zamiast mqtt/mqttMsg
+#endif
   d["mailMsg"] = mailStatusText();
   d["mb"] = mbClientCount();
   d["rtcTemp"] = rtcInfo.temp;
@@ -883,6 +885,7 @@ static void hFactory() {
   scheduleReboot(2000);
 }
 
+#if CLOUD_EN
 // 0.6.0: POST {"en":true|false} - jeden przelacznik polaczenia z chmura Zdalio (tylko zalogowany uzytkownik)
 static void hCloud() {
   if (!auth(A_ADMIN)) return;
@@ -900,6 +903,7 @@ static void hCloud() {
   JsonDocument o; o["ok"] = true; cloudStatusJson(o["cloud"].to<JsonObject>());
   sendJson(200, o);
 }
+#endif
 
 static bool otaAllowed = false;
 static String otaErr;
@@ -1017,7 +1021,9 @@ void webBegin() {
   server.on("/api/v1/reboot", HTTP_POST, hReboot);
   server.on("/api/v1/factory", HTTP_POST, hFactory);
   server.on("/api/v1/ota", HTTP_POST, hOtaDone, hOtaUpload);
+#if CLOUD_EN
   server.on("/api/v1/cloud", HTTP_POST, hCloud);
+#endif
   server.on("/api/v1/modbus/map.csv", HTTP_GET, hModbusMap);
   server.on("/api/v1/summary", HTTP_GET, hSummary);
 

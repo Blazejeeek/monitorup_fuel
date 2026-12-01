@@ -53,6 +53,12 @@ Repozytorium: https://github.com/Blazejeeek/monitorup_fuel (gałąź `dev`). Kar
 
 ## Historia wersji
 
+### 0.6.6-dev – w przygotowaniu (karta #139, wersja produkcyjna bez chmury – decyzja 01.12.2026)
+- Chmura Zdalio wyłączona w kompilacji (`CLOUD_EN 0` w hw.h): moduł `cloud.cpp` zastąpiony pustymi funkcjami, brak zakładki Chmura, pozycji „Chmura” na pasku, usterki „brak chmury”, obiektu `cloud` w `/api/v1/status` i `/api/v1/cloud`; Modbus IR1 b6 = 0. Program mniejszy o ok. 80 kB. Kod chmury zostaje w repo na kolejną wersję (`CLOUD_EN 1`).
+- Po OTA nowy program potwierdza się sam (bez `verifyRollbackLater`) – sprawdzone: restart po aktualizacji zostaje na 0.6.6-dev.
+- Produkcja (rejestr-produkcji, produkcja.py 1.7): MU bez konta chmury i testu chmury; naklejka dostępowa z QR Wi-Fi (połączenie telefonu skanem) zamiast QR Zdalio.
+- Dokumenty: rozdział 9.1 i Załącznik B (chmura) usunięte, API HTTP = Załącznik B.
+
 ### 0.6.5-dev – w przygotowaniu (karta #139, decyzje 01.12.2026)
 - Karta SD: pomiary, dziennik zdarzeń i podsumowania tylko z ostatnich 30 dni (`LOG_KEEP_DAYS`, czyszczenie codziennie 00:05 i po starcie); dłuższa historia – chmura Zdalio. Ustawienie „przechowuj przez [dni]” usunięte.
 - Wszystkie wartości na stronie, OLED, w e-mailach i dzienniku zdarzeń bez miejsc po przecinku (wyjątek: kalibracja 4–20 mA na stronie; prąd przy awarii czujnika 1 miejsce). CSV, Modbus i API bez zmian.

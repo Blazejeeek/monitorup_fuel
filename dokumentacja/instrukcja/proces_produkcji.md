@@ -1,5 +1,7 @@
 # MonitorUp.pl – Proces produkcji i wydawania
 
+> **Od 01.12.2026 (firmware 0.6.6, produkcja.py 1.7) MonitorUp.pl wychodzi bez chmury Zdalio:** kroki z kontem na brokerze, rejestracją w Zdalio, kodem aktywacyjnym i testem chmury nie są wykonywane. Naklejka wewnętrzna zawiera QR do połączenia z Wi-Fi sterownika, hasło Wi-Fi i hasło panelu.
+
 **Instrukcja stanowiskowa: od zmontowanego sterownika do wydania klientowi i serwisu**
 
 *Oprogramowanie SW 0.5.6. Wersja robocza 0.1 z 19.11.2026. Dokument wewnętrzny GlobalSmart.*
