@@ -8,7 +8,7 @@
 
 ## Opis
 
-MonitorUp.pl to sterownik do ciągłego pomiaru poziomu i objętości cieczy w zbiornikach paliwa i wody. Współpracuje z hydrostatycznym przetwornikiem 4–20 mA, sygnalizuje stany alarmowe na panelu obudowy i przekazuje dane do systemów nadrzędnych przez Modbus TCP i API oraz – opcjonalnie – do chmury Zdalio. Pomiary, zużycie i tankowania są rejestrowane lokalnie przez 10 lat.
+MonitorUp.pl to sterownik do ciągłego pomiaru poziomu i objętości cieczy w zbiornikach paliwa i wody. Współpracuje z hydrostatycznym przetwornikiem 4–20 mA, sygnalizuje stany alarmowe na panelu obudowy i przekazuje dane do systemów nadrzędnych przez Modbus TCP i API oraz – opcjonalnie – do chmury Zdalio. Pomiary, zużycie i tankowania z ostatnich 30 dni są rejestrowane lokalnie, dłuższa historia – w chmurze Zdalio.
 
 ![Panel sterownika – kontrolki i legenda](panel_skrot.jpg)
 
@@ -53,7 +53,7 @@ MonitorUp.pl to sterownik do ciągłego pomiaru poziomu i objętości cieczy w z
 | Wejście | kasowanie alarmu, styk bezpotencjałowy, izolacja optoelektroniczna |
 | Komunikacja | Ethernet 10/100 RJ45, Wi-Fi 2,4 GHz (klient i punkt dostępowy) |
 | Protokoły | Modbus TCP, HTTP API (JSON), chmura Zdalio (szyfrowana, TLS), NTP, mDNS |
-| Rejestracja | microSD (FAT32), do 10 lat pomiarów |
+| Rejestracja | microSD (FAT32), ostatnie 30 dni (dłużej – chmura Zdalio) |
 | Zegar | RTC z podtrzymaniem bateryjnym |
 | Wyświetlacz | OLED 128 × 64 |
 | Montaż | szyna DIN 35 mm; kontrolki i przycisk ⌀ 22 mm w drzwiach obudowy |

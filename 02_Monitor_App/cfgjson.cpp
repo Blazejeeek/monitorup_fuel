@@ -262,7 +262,7 @@ String cfgFromJson(JsonObjectConst r) {
   if (r["logs"].is<JsonObjectConst>()) {
     cfg.logIntervalMin = numOr(r["logs"]["intervalMin"], cfg.logIntervalMin); cfg.logRetentionDays = numOr(r["logs"]["retentionDays"], cfg.logRetentionDays);
     if (cfg.logIntervalMin < 1 || cfg.logIntervalMin > 60) return fail("Interwał logu: 1–60 min");
-    if (cfg.logRetentionDays < 7) cfg.logRetentionDays = 7;
+    cfg.logRetentionDays = LOG_KEEP_DAYS;   // 0.6.5: stale 30 dni
   }
   // 0.6.0: sekcja "mqtt" (MQTT dla BMS, wersje <= 0.5.x) jest pomijana - funkcja usunieta
   if (r["cloud"].is<JsonObjectConst>()) {

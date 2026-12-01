@@ -1,5 +1,6 @@
 // MonitorUp - ustawienia: NVS (Preferences) + kopia kalibracji i progow w EEPROM 24C02 (CRC)
 #pragma once
+#define LOG_KEEP_DAYS 30                       // 0.6.5: logi, dziennik i podsumowania na karcie SD – ostatnie 30 dni
 #include <Arduino.h>
 #include <Preferences.h>
 #include <WiFi.h>
@@ -138,7 +139,7 @@ struct Config {
   uint16_t ntpIntervalMin;
   // logi
   uint16_t logIntervalMin;
-  uint16_t logRetentionDays;
+  uint16_t logRetentionDays;             // od 0.6.5 zawsze LOG_KEEP_DAYS
   // MQTT
   uint8_t  mqttEn;
   char     mqttHost[64];

@@ -201,11 +201,11 @@ Wiadomość zawiera nazwę urządzenia i zbiornika, czas zdarzenia, poziom, obj�
 
 ## 8. Rejestracja danych
 
-- Pomiary zapisywane są na karcie microSD (FAT32) co 5 min i przy każdej zmianie stanu; przechowywanie fabrycznie 10 lat.
+- Pomiary zapisywane są na karcie microSD (FAT32) co 5 min i przy każdej zmianie stanu; sterownik przechowuje dane z ostatnich 30 dni (dłuższa historia – chmura Zdalio).
 - Zakładka **Logi**: dane z ostatnich 30 dni – wykres dnia (pomiary) i widok 30 dni (wartości dobowe), zużycie, tankowania, dziennik zdarzeń z ostatnich 30 dni.
 - **Pobierz pomiary (CSV)** – wszystkie pomiary z wybranego dnia lub z ostatnich 30 dni w jednym pliku (separator `;`, przecinek dziesiętny, kodowanie UTF-8 – plik otwiera się bezpośrednio w programie Excel). Dni, w których sterownik nie rejestrował danych, są oznaczone wierszem „brak danych”.
 - **Pobierz podsumowanie (CSV)** – wartości dobowe z ostatnich 30 dni: poziom minimalny, średni i maksymalny, zużycie, tankowania.
-- Brak lub uszkodzenie karty nie zatrzymuje pomiaru ani alarmów (ostatnie 24 h dostępne w pamięci sterownika).
+- Brak lub uszkodzenie karty nie zatrzymuje pomiaru ani alarmów .
 
 ## 9. Integracja z systemami nadrzędnymi i chmura
 
@@ -259,7 +259,7 @@ Szczegóły: **Załącznik A** (Modbus TCP), **Załącznik B** (chmura Zdalio), 
 | Wyjścia | 5 × tranzystorowe (MOSFET), napięcie zasilania, ≤ 2 A ciągłego na wyjście |
 | Wejście kasowania | styk bezpotencjałowy, izolacja optoelektroniczna |
 | Komunikacja | Ethernet 10/100 (RJ45), Wi-Fi 2,4 GHz, Modbus TCP, HTTP API, chmura Zdalio (TLS) |
-| Rejestracja | karta microSD (FAT32), do 10 lat pomiarów |
+| Rejestracja | karta microSD (FAT32), ostatnie 30 dni (dłużej – chmura Zdalio) |
 | Zegar | RTC z podtrzymaniem bateryjnym, synchronizacja NTP |
 | Wyświetlacz | OLED 128 × 64 |
 | Montaż | szyna DIN 35 mm |

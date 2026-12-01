@@ -418,7 +418,7 @@ static void hCalibrate() {
     cfgSave();
     sensorsReset();
     statsLevelReset("kalibracja");
-    logEvent("KALIBRACJA", String(cfg.tankName[i]) + ": poziom " + String(before, 1) + " → " + String(cm, 1) + " cm (" + String(x, 3) +
+    logEvent("KALIBRACJA", String(cfg.tankName[i]) + ": poziom " + String(before, 0) + " → " + String(cm, 0) + " cm (" + String(x, 3) +
              " mA), przesunięcie " + String(oldOff, 1) + " → " + String(c.offsetCm, 1) + " cm");
     JsonDocument r; r["ok"] = true; r["x"] = x; r["before"] = before; r["after"] = cm; r["offset"] = c.offsetCm; r["oldOffset"] = oldOff;
     sendJson(200, r);
@@ -436,7 +436,7 @@ static void hCalibrate() {
   cfgSave();
   sensorsReset();
   statsLevelReset("kalibracja");
-  logEvent("KALIBRACJA", String(cfg.tankName[i]) + ": punkt " + pt + " = " + String(x, 3) + " mA → " + String(cm, 1) + " cm cieczy (" + String(water, 1) + " cm H2O)");
+  logEvent("KALIBRACJA", String(cfg.tankName[i]) + ": punkt " + pt + " = " + String(x, 3) + " mA → " + String(cm, 0) + " cm cieczy (" + String(water, 0) + " cm H2O)");
   JsonDocument r; r["ok"] = true; r["x"] = x; r["water"] = water;
   sendJson(200, r);
 }

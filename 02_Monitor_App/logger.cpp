@@ -229,6 +229,25 @@ void logRotate() {
   }
   root.close();
   if (lowSpace && oldest != "" && oldest.indexOf(logPath(time(nullptr))) < 0) { SD.remove(oldest); removed++; }
+  // 0.6.5: dziennik zdarzen i podsumowania – zostaja tylko pliki biezacego i poprzedniego miesiaca (widok 30 dni)
+  char limM[8]; fmtTime(limM, sizeof(limM), "%Y-%m", lim);
+  struct Dir { const char *path; const char *pre; } dirs[] = {{"/events", ""}, {"/stats", "miesiac_"}, {"/stats", "rok_"}};
+  for (auto &dd : dirs) {
+    File d = SD.open(dd.path);
+    if (!d) continue;
+    std::vector<String> del;
+    size_t pl = strlen(dd.pre);
+    for (File f = d.openNextFile(); f; f = d.openNextFile()) {
+      String n = f.name();
+      if (!n.startsWith(dd.pre) || !n.endsWith(".csv")) continue;
+      String k = n.substring(pl, n.length() - 4);             // RRRR-MM albo RRRR
+      if (k.length() == 7 ? k < String(limM) : (k.length() == 4 && k < String(limM).substring(0, 4))) del.push_back(String(dd.path) + "/" + n);
+      wdtFeed();
+    }
+    d.close();
+    for (auto &p : del) { SD.remove(p); removed++; }
+  }
+  if (lim > 0 && SD.exists("/stats/lata.csv")) { SD.remove("/stats/lata.csv"); removed++; }
   if (removed) logEvent("SD", "Usunięto stare pliki logów: " + String(removed));
 }
 

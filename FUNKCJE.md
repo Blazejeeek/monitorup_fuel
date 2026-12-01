@@ -53,6 +53,10 @@ Repozytorium: https://github.com/Blazejeeek/monitorup_fuel (gałąź `dev`). Kar
 
 ## Historia wersji
 
+### 0.6.5-dev – w przygotowaniu (karta #139, decyzje 01.12.2026)
+- Karta SD: pomiary, dziennik zdarzeń i podsumowania tylko z ostatnich 30 dni (`LOG_KEEP_DAYS`, czyszczenie codziennie 00:05 i po starcie); dłuższa historia – chmura Zdalio. Ustawienie „przechowuj przez [dni]” usunięte.
+- Wszystkie wartości na stronie, OLED, w e-mailach i dzienniku zdarzeń bez miejsc po przecinku (wyjątek: kalibracja 4–20 mA na stronie; prąd przy awarii czujnika 1 miejsce). CSV, Modbus i API bez zmian.
+
 ### 0.6.4-dev – w przygotowaniu (karta #139, uproszczenie strony 01.12.2026)
 - Pulpit: poziom, trend i zużycie bez miejsc po przecinku (prąd 1 miejsce), bez wykresu 24 h, tylko używane OUT1–OUT5 i DI1.
 - Logi: tylko ostatnie 30 dni (widok „Ostatnie 30 dni” i „Dzień”, pliki SD, CSV); dziennik zdarzeń – ostatnie 30 dni. Dane na karcie SD bez zmian.

@@ -103,9 +103,9 @@ static String tankBlock(uint8_t i) {
   String b = "Zbiornik: " + String(cfg.tankName[i]) + "\r\n";
   b += "Stan: " + String(panelState(tankEffState(i))) + "\r\n";
   if (s.valid) {
-    b += "Poziom: " + pl(s.cm, 1) + " cm (" + pl(s.pct, 1) + " %)\r\n";
+    b += "Poziom: " + pl(s.cm, 0) + " cm (" + pl(s.pct, 0) + " %)\r\n";
     if (L && s.vol >= 0) b += "Objętość: " + pl(s.vol, 0) + " l z " + pl(s.volTotal, 0) + " l\r\n";
-  } else b += "Poziom: brak pomiaru (prąd czujnika " + pl(s.mA, 2) + " mA)\r\n";
+  } else b += "Poziom: brak pomiaru (prąd czujnika " + pl(s.mA, 1) + " mA)\r\n";
   return b;
 }
 
@@ -119,9 +119,9 @@ static void compose(const MailMsg &m, String &subj, String &body) {
   if (m.kind == MK_DAILY) {
     bool L = cfg.tx[i].volEn;
     const char *u = L ? " l" : " cm";
-    body += "\r\nZużycie dziś (do godz. " + fmtTime(time(nullptr), "%H:%M") + "): " + pl(statConsToday(i, L), L ? 0 : 1) + u + "\r\n";
-    body += "Zużycie wczoraj: " + pl(statYesterday(i, L), L ? 0 : 1) + u + "\r\n";
-    body += "Średnie zużycie dobowe (7 dni): " + pl(statAvg(i, 7, L), L ? 0 : 1) + u + "\r\n";
+    body += "\r\nZużycie dziś (do godz. " + fmtTime(time(nullptr), "%H:%M") + "): " + pl(statConsToday(i, L), 0) + u + "\r\n";
+    body += "Zużycie wczoraj: " + pl(statYesterday(i, L), 0) + u + "\r\n";
+    body += "Średnie zużycie dobowe (7 dni): " + pl(statAvg(i, 7, L), 0) + u + "\r\n";
   }
   const char *act = kindAction(m.kind);
   if (*act) body += String("\r\nZalecane działanie: ") + act + "\r\n";

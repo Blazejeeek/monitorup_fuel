@@ -133,7 +133,7 @@ void oledTank(uint8_t i) {
 
   char b[24];
   if (s.valid) {
-    fmtComma(b, sizeof(b), s.cm, 1);
+    fmtComma(b, sizeof(b), s.cm, 0);   // 0.6.5: bez miejsc po przecinku
     u8g2.setFont(u8g2_font_logisoso20_tn);
     int w = u8g2.getStrWidth(b);
     u8g2.drawStr(0, 43, b);
@@ -155,7 +155,7 @@ void oledTank(uint8_t i) {
     u8g2.drawUTF8(0, 38, s.state == ST_OFF ? "WYŁĄCZONY" : "AWARIA CZUJNIKA");
     u8g2.setFont(u8g2_font_5x7_tf);
     if (c.type == 0 && s.state == ST_FAULT) {
-      fmtComma(b, sizeof(b), s.mA, 2);
+      fmtComma(b, sizeof(b), s.mA, 1);
       String t = String("prad ") + b + " mA";
       u8g2.drawStr(0, 51, t.c_str());
     }

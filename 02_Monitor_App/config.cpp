@@ -127,7 +127,7 @@ void cfgDefaultsV2() {
   strlcpy(cfg.ntpServer2, "time.google.com", sizeof(cfg.ntpServer2));
   cfg.ntpIntervalMin = 60;
   cfg.logIntervalMin = 5;
-  cfg.logRetentionDays = 3650;      // 10 lat (0.4.5)
+  cfg.logRetentionDays = LOG_KEEP_DAYS;   // 0.6.5: 30 dni (dłużej – chmura Zdalio)
   // pola mqtt* nieuzywane od 0.6.0 (zera z memset)
   cfg.cloudEn = 0; cfg.cloudFaultMin = 15; cfg.cloudCfgRev = 0; cfg.cloudTeleS = 60;   // 0.6.0: chmura domyslnie wylaczona
   cfg.mbEn = 0; cfg.mbPort = 502; cfg.mbUnit = 1; cfg.mbWriteEn = 0;
@@ -238,6 +238,7 @@ void cfgAlarmFromCm() {
 }
 
 void cfgEnforceFixed() {
+  cfg.logRetentionDays = LOG_KEEP_DAYS;   // 0.6.5: stale 30 dni, takze w urzadzeniach z zapisanym 3650
   cfg.tank[0].enabled = 1;
   cfg.tank[0].channel = 3;
   cfg.tank[0].type = 0;

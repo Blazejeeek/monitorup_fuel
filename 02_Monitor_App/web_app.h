@@ -45,7 +45,8 @@ const $=id=>document.getElementById(id);
 const ST=['STAN NORMALNY','POZIOM MINIMALNY','POZIOM KRYTYCZNY','PRZEPEŁNIENIE','AWARIA CZUJNIKA','WYŁĄCZONY','NAGŁY SPADEK POZIOMU'];
 const COL=['#22c55e','#f59e0b','#ef4444','#a855f7','#64748b','#64748b','#ef4444'];
 const TC=['#38bdf8','#f59e0b'];
-const fc=(v,d)=>v==null||isNaN(v)?'—':Number(v).toFixed(d).replace('.',',');
+const fcx=(v,d)=>v==null||isNaN(v)?'—':Number(v).toFixed(d).replace('.',',');   // tylko kalibracja 4–20 mA
+const fc=v=>v==null||isNaN(v)?'—':String(Math.round(Number(v))).replace(/^-0$/,'0');   // 0.6.5: wszędzie bez miejsc po przecinku
 const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
 const pad=n=>String(n).padStart(2,'0');
 const dstr=d=>d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());
@@ -230,7 +231,7 @@ async function eventsLoad(){try{const n=new Date(),p=new Date(n.getFullYear(),n.
  $('evt').innerHTML='<tr><th>Czas</th><th>Typ</th><th>Opis</th></tr>'+(j.events.length?'':'<tr><td colspan="3" class="muted">brak zdarzeń w ostatnich 30 dniach</td></tr>')+j.events.map(e=>`<tr><td style="white-space:nowrap">${tstr(e[0])}</td><td>${esc(e[1])}</td><td>${esc(e[2])}</td></tr>`).join('')}catch(e){}}
 async function filesLoad(){try{const j=await (await api('/api/v1/logs/files')).json();
  $('sdinfo').textContent=j.sd?`Zajęte ${j.usedMB} MB z ${j.totalMB} MB`:'Brak karty SD';
- $('sdf').innerHTML='<tr><th>Dzień</th><th>Rozmiar</th><th></th></tr>'+(j.days||[]).filter(d=>d[0]>=D30()).sort().reverse().map(d=>`<tr><td>${d[0]}</td><td>${(d[1]/1024).toFixed(1)} kB</td><td><a href="/api/v1/logs/csv?from=${d[0]}&to=${d[0]}">CSV</a></td></tr>`).join('')}catch(e){}}
+ $('sdf').innerHTML='<tr><th>Dzień</th><th>Rozmiar</th><th></th></tr>'+(j.days||[]).filter(d=>d[0]>=D30()).sort().reverse().map(d=>`<tr><td>${d[0]}</td><td>${Math.round(d[1]/1024)} kB</td><td><a href="/api/v1/logs/csv?from=${d[0]}&to=${d[0]}">CSV</a></td></tr>`).join('')}catch(e){}}
 function logsInit(){if(!logsReady){logsReady=true;const d=new Date();$('ld').value=dstr(d);$('ld').min=D30();$('ld').max=dstr(d);lvShow();
  $('lv').onchange=()=>{lvShow();logsLoad()};$('lshow').onclick=()=>{if($('lv').value=='day'&&$('ld').value<D30()){toast('Dostępne są dane z ostatnich 30 dni',1);return}logsLoad()};$('lcsv').onclick=logsCsv;$('lraw').onclick=logsRaw;$('stk').onchange=drawStats;
  $('evm').style.display='none';window.addEventListener('resize',()=>{drawLogs();drawStats()})}
@@ -316,7 +317,7 @@ SET.przetworniki=el=>{const t=C.tanks[0],i=0;el.innerHTML=`<div class="grid"><di
  const cap=()=>{const o=tankForm(0);$('tcap0').innerHTML=`Pojemność całkowita: <b>${fc(volCalc(o,o.shape==0?o.dimA:o.height),0)} l</b>`};
  $('tsp0').onchange=dims;$('tve0').onchange=dims;$('ttt0').oninput=cap;$('th0').oninput=cap;dims();
  const calShow=async()=>{try{const c=await (await api('/api/v1/calib/ma')).json();const n=(c.punkty||[]).length;
-  $('calst').innerHTML=n?`Tabela: <b>${n} punktów</b>${c.data?' · pomiar <b>'+esc(c.data)+'</b>':''}${c.wzorzec?' · wzorzec <b>'+esc(c.wzorzec)+'</b>':''} · źródło <b>${esc(c.zrodlo||'')}</b><br>Zakres: ${fc(c.punkty[0][1],2)}–${fc(c.punkty[n-1][1],2)} mA`:'Brak tabeli – prąd liczony ze wzoru: napięcie / 150 Ω.'}catch(e){$('calst').textContent='Nie udało się odczytać tabeli'}};
+  $('calst').innerHTML=n?`Tabela: <b>${n} punktów</b>${c.data?' · pomiar <b>'+esc(c.data)+'</b>':''}${c.wzorzec?' · wzorzec <b>'+esc(c.wzorzec)+'</b>':''} · źródło <b>${esc(c.zrodlo||'')}</b><br>Zakres: ${fcx(c.punkty[0][1],2)}–${fcx(c.punkty[n-1][1],2)} mA`:'Brak tabeli – prąd liczony ze wzoru: napięcie / 150 Ω.'}catch(e){$('calst').textContent='Nie udało się odczytać tabeli'}};
  calShow();
  $('calimp').onclick=()=>$('calf').click();
  $('calf').onchange=async()=>{const f=$('calf').files[0];if(!f)return;let j;try{j=JSON.parse(await f.text())}catch(e){toast('To nie jest poprawny plik JSON',1);return}
@@ -325,7 +326,7 @@ SET.przetworniki=el=>{const t=C.tanks[0],i=0;el.innerHTML=`<div class="grid"><di
  $('calexp').onclick=async()=>{const c=await (await api('/api/v1/calib/ma')).json();if(!(c.punkty||[]).length){toast('Brak tabeli do pobrania',1);return}
   const a=document.createElement('a');a.href=URL.createObjectURL(new Blob([JSON.stringify(c,null,1)],{type:'application/json'}));a.download='kalibracja-A4-'+(S&&S.net&&S.net.ap?S.net.ap.ssid:'MonitorUp')+'.json';a.click()};
  $('calclr').onclick=async()=>{if(!confirm('Usunąć tabelę kalibracji prądu? Prąd będzie liczony ze wzoru napięcie / 150 Ω.'))return;await post('/api/v1/calib/ma/clear',{});toast('Usunięto tabelę kalibracji');calShow()};
- window.onStatus=s=>{const a=s.tanks[0],e=$('tl0');if(e)e.innerHTML=`Na żywo: napięcie <b>${fc(a.v,3)} V</b> · prąd <b>${fc(a.mA,2)} mA</b>${a.cal?' (z tabeli kalibracji)':''} · poziom <b>${a.valid?fc(a.cm,1)+' cm':ST[a.state]}</b>`};
+ window.onStatus=s=>{const a=s.tanks[0],e=$('tl0');if(e)e.innerHTML=`Na żywo: napięcie <b>${fc(a.v,3)} V</b> · prąd <b>${fcx(a.mA,2)} mA</b>${a.cal?' (z tabeli kalibracji)':''} · poziom <b>${a.valid?fc(a.cm,1)+' cm':ST[a.state]}</b>`};
  if(S)window.onStatus(S)};
 function tankForm(i){const s=+V('tsp'+i);const tb=V('ttt'+i).split('\n').map(l=>l.split(/[;\t]/).map(x=>parseFloat(x.replace(',','.')))).filter(p=>p.length>=2&&!isNaN(p[0])&&!isNaN(p[1])).sort((a,b)=>a[0]-b[0]);
  return {name:V('tn'+i),density:N('tdn'+i),smooth:+V('tsm'+i),minX:N('tminx'+i),minCm:N('tminc'+i),maxX:N('tmaxx'+i),maxCm:N('tmaxc'+i),
@@ -400,12 +401,12 @@ SET.czas=el=>{const t=C.time;el.innerHTML=`<div class="grid"><div class="card"><
  $('tsv').onclick=()=>save({time:{ntp:B('tne'),server:V('ts1'),server2:V('ts2'),intervalMin:+V('tin')}})};
 
 SET.logi=el=>{el.innerHTML=`<div class="card" style="max-width:560px"><h2>Logi na karcie SD</h2>${F.num('lgi','Zapis pomiarów co [min] (1–60)',C.logs.intervalMin,1)}
- ${F.num('lgr','Przechowuj pliki przez [dni]',C.logs.retentionDays,1)}<p class="muted" style="font-size:12px">Pliki dzienne /logs/RRRR/MM/RRRR-MM-DD.csv (separator ;, przecinek dziesiętny – otwierają się w Excelu). Dodatkowy wpis przy każdej zmianie stanu alarmu. Przy &lt; 10 % wolnego miejsca najstarsze pliki są usuwane.</p>
+ <p class="muted" style="font-size:12px">Sterownik przechowuje pomiary, dziennik zdarzeń i podsumowania z ostatnich 30 dni; starsze pliki usuwa sam. Dłuższa historia – chmura Zdalio. Pliki dzienne /logs/RRRR/MM/RRRR-MM-DD.csv (separator ;) otwierają się w Excelu.</p>
  <div class="btns"><button class="btn" id="lgs">Zapisz</button><button class="btn red" id="lgc">Usuń wszystkie logi</button></div></div>
- <div class="card" style="max-width:560px;margin-top:16px"><h2>Test karty SD</h2><p class="muted" style="font-size:13px">Sprawdza montowanie (20/10/4/1 MHz), typ i pojemność karty oraz zapis i odczyt pliku testowego.</p><div class="live" style="line-height:1.6"><b>Jak urządzenie pilnuje karty</b><br>Zamontowana karta jest sprawdzana co 10 s, a także przy każdym zapisie.<br>Bez karty urządzenie próbuje ją zamontować co 30 s.<br><b>Wyjęcie w trakcie pracy:</b> wykrycie w ciągu ok. 10 s albo przy najbliższym zapisie; zdarzenie „Utracono kartę SD”. Pomiar, alarmy, wyjścia i wykres 24 h (pamięć PSRAM) działają dalej. Pomiary z czasu bez karty nie trafiają do logów; może przepaść ostatni wiersz zapisywany w chwili wyjęcia. Po włożeniu karta montuje się sama (do 30 s).<br><b>Uszkodzona partycja lub karta niesformatowana:</b> karta traktowana jak brak karty, ponowne próby co 30 s. Urządzenie nie formatuje karty samo – sformatuj ją w komputerze jako FAT32.<br><b>Pełna karta:</b> stare logi są kasowane według ustawień rotacji (dni albo &lt; 10 % wolnego miejsca).<br>Brak karty może włączać usterkę zbiorczą (Ustawienia → Wyjścia).</div><div class="btns"><button class="btn sec" id="sdt">Testuj kartę</button></div><div class="live" id="sdr" style="display:none"></div></div>`;
+ <div class="card" style="max-width:560px;margin-top:16px"><h2>Test karty SD</h2><p class="muted" style="font-size:13px">Sprawdza montowanie (20/10/4/1 MHz), typ i pojemność karty oraz zapis i odczyt pliku testowego.</p><div class="live" style="line-height:1.6"><b>Jak urządzenie pilnuje karty</b><br>Zamontowana karta jest sprawdzana co 10 s, a także przy każdym zapisie.<br>Bez karty urządzenie próbuje ją zamontować co 30 s.<br><b>Wyjęcie w trakcie pracy:</b> wykrycie w ciągu ok. 10 s albo przy najbliższym zapisie; zdarzenie „Utracono kartę SD”. Pomiar, alarmy i wyjścia działają dalej. Pomiary z czasu bez karty nie trafiają do logów; może przepaść ostatni wiersz zapisywany w chwili wyjęcia. Po włożeniu karta montuje się sama (do 30 s).<br><b>Uszkodzona partycja lub karta niesformatowana:</b> karta traktowana jak brak karty, ponowne próby co 30 s. Urządzenie nie formatuje karty samo – sformatuj ją w komputerze jako FAT32.<br><b>Pełna karta:</b> pliki starsze niż 30 dni są kasowane codziennie, a przy &lt; 10 % wolnego miejsca – najstarszy plik.<br>Brak karty może włączać usterkę zbiorczą (Ustawienia → Wyjścia).</div><div class="btns"><button class="btn sec" id="sdt">Testuj kartę</button></div><div class="live" id="sdr" style="display:none"></div></div>`;
  $('sdt').onclick=async()=>{$('sdr').style.display='';$('sdr').textContent='Testuję…';const r=await post('/api/v1/sd/test');
   $('sdr').innerHTML=`<b>${esc(r.result)}</b><br>Pin wykrywania karty (GPIO5): <b>${r.cdPin}</b><br>Montowanie: <b>${r.mounted?'OK ('+r.freqMHz+' MHz, '+r.mountMs+' ms)':'błąd ('+r.mountMs+' ms)'}</b>`+(r.mounted?`<br>Typ: <b>${r.type}</b><br>Karta: <b>${r.cardMB} MB</b><br>System plików: <b>${r.totalMB} MB</b>, zajęte <b>${r.usedMB} MB</b><br>Zapis: <b>${r.write?'OK':'BŁĄD'}</b><br>Odczyt: <b>${r.read?'OK':'BŁĄD'}</b> (${r.rwMs} ms)`:'')};
- $('lgs').onclick=()=>save({logs:{intervalMin:+V('lgi'),retentionDays:+V('lgr')}});
+ $('lgs').onclick=()=>save({logs:{intervalMin:+V('lgi')}});
  $('lgc').onclick=async()=>{if(confirm('Usunąć WSZYSTKIE logi, dziennik zdarzeń i statystyki z karty SD? Tej operacji nie można cofnąć.')){await post('/api/v1/logs/clear');toast('Usunięto logi')}}};
 
 SET.chmura=el=>{const c=C.cloud,s0=S&&S.cloud||{};

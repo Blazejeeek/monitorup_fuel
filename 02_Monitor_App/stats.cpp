@@ -195,7 +195,7 @@ void statsMinute(uint32_t m) {        // m = zamknieta minuta (epoch/60)
         float dl = x.volEn ? volOf(i, s.refPeak) - volOf(i, s.refBase) : NAN;
         s.refCm += dc; if (x.volEn) s.refL += dl;
         s.lastRefCm = dc; s.lastRefL = x.volEn ? dl : 0; s.lastRefT = now;
-        logEvent("TANKOWANIE", String(cfg.tankName[i]) + ": +" + numPL(dc, 1) + " cm" + (x.volEn ? " (+" + numPL(dl, 0) + " l)" : ""));
+        logEvent("TANKOWANIE", String(cfg.tankName[i]) + ": +" + numPL(dc, 0) + " cm" + (x.volEn ? " (+" + numPL(dl, 0) + " l)" : ""));
       }
     }
 
@@ -218,7 +218,7 @@ void statsMinute(uint32_t m) {        // m = zamknieta minuta (epoch/60)
       s.dropLastMin = m;
       if (!s.drop) {
         s.drop = true; s.dropT = now; s.dropAmount = amount;
-        logEvent("ALARM", String(cfg.tankName[i]) + ": nagły spadek poziomu o " + numPL(amount, 1) + " cm");
+        logEvent("ALARM", String(cfg.tankName[i]) + ": nagły spadek poziomu o " + numPL(amount, 0) + " cm");
       } else if (amount > s.dropAmount) s.dropAmount = amount;
     }
   }
@@ -249,7 +249,7 @@ bool statsDropAck() {
     s.dropFromMin = curMin + 1;
     const TankState t = tankGet(i);
     logEvent("ALARM", String(cfg.tankName[i]) + ": skasowano nagły spadek poziomu – " +
-             (t.valid ? "aktualny poziom " + numPL(t.cm, 1) + " cm, stan " : String("stan ")) + statePanelName(t.state));
+             (t.valid ? "aktualny poziom " + numPL(t.cm, 0) + " cm, stan " : String("stan ")) + statePanelName(t.state));
     any = true;
   }
   return any;
