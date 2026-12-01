@@ -78,7 +78,8 @@ void accountDefaults() {
     memcpy(cfg.salt, fab.panelSalt, sizeof(cfg.salt));
     memcpy(cfg.hash, fab.panelHash, sizeof(cfg.hash));
   } else pwSet("admin");
-  cfg.mustChange = 1;                         // zmiana hasla wymuszona przy pierwszym logowaniu
+  // 0.6.3: unikalne haslo egzemplarza z naklejki nie wymaga zmiany (decyzja 01.12.2026); wymuszenie tylko dla wspolnego admin/admin
+  cfg.mustChange = fabProgrammed() ? 0 : 1;
   cfg.sessionMin = 30;
 }
 

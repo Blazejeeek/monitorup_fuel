@@ -68,7 +68,7 @@ Wynik: komunikat **GOTOWE: MU-…** i stan **gotowy**.
 2. Zapisać wydanie: `rejestr.py wydaj MU-… --dokument "WZ 12/11/2026" --odbiorca "Nazwa firmy"`.
 3. Przekazać klientowi sterownik z naklejką wewnętrzną. ID urządzenia i kod aktywacji (albo kod QR) z naklejki służą do dodania sterownika w aplikacji Zdalio – działają tylko przy pierwszym dodaniu.
 
-Przy pierwszym logowaniu do panelu (login **admin**, hasło startowe z naklejki) sterownik wymusza zmianę hasła; do tego czasu panel działa tylko w trybie podglądu.
+Logowanie do panelu: login **admin**, hasło z naklejki (unikalne dla egzemplarza, od firmware 0.6.3 bez wymuszonej zmiany).
 
 ## 6. Serwis
 

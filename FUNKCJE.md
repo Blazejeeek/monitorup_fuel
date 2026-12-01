@@ -53,6 +53,9 @@ Repozytorium: https://github.com/Blazejeeek/monitorup_fuel (gałąź `dev`). Kar
 
 ## Historia wersji
 
+### 0.6.3-dev – w przygotowaniu (karta #139)
+- Hasło panelu z naklejki (unikalne dla egzemplarza) nie wymaga zmiany przy pierwszym logowaniu – pełny dostęp i aktualizacja od razu. Wymuszenie zmiany zostaje tylko dla płytek bez danych fabrycznych (wspólne admin/admin).
+
 ### 0.6.2-dev – w przygotowaniu (karta #139)
 - Adres mDNS egzemplarza `monitorup-<2 ostatnie bajty MAC>.local` (było wspólne `monitor.local` – kolizje przy kilku sterownikach w sieci); ten sam adres na naklejce „Dane dostępowe”, na pasku stanu strony, na ekranie sieci OLED i w `/api/v1/status` (`net.mdns`). Sprawdzone na płytce: strona otwiera się pod `http://monitorup-4acc.local` przez Wi-Fi sterownika.
 
