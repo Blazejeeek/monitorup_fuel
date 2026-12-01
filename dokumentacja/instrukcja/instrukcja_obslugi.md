@@ -88,7 +88,7 @@ Pulpit strony sterownika pokazuje poziom, stan zbiornika oraz bieżący stan wyj
 | OUT4 – sygnalizator | sygnalizator akustyczny |
 | OUT5 – usterka zbiorcza | podświetlone, gdy występuje usterka (przekaźnik puszczony) |
 | DI1 – kasowanie alarmu | przycisk KASOWANIE ALARMU wciśnięty |
-| OUT6–OUT8, DI2–DI8 | nieużywane |
+| OUT6–OUT8, DI2–DI8 | nieużywane (niewidoczne na pulpicie) |
 
 ## 4. Obsługa codzienna
 
@@ -202,9 +202,9 @@ Wiadomość zawiera nazwę urządzenia i zbiornika, czas zdarzenia, poziom, obj�
 ## 8. Rejestracja danych
 
 - Pomiary zapisywane są na karcie microSD (FAT32) co 5 min i przy każdej zmianie stanu; przechowywanie fabrycznie 10 lat.
-- Zakładka **Logi**: wykresy dzień / miesiąc / rok / wszystkie lata, zużycie, tankowania, dziennik zdarzeń.
-- **Pobierz pomiary (CSV)** – wszystkie pomiary z wybranego dnia, miesiąca lub roku w jednym pliku (separator `;`, przecinek dziesiętny, kodowanie UTF-8 – plik otwiera się bezpośrednio w programie Excel). Dni, w których sterownik nie rejestrował danych, są oznaczone wierszem „brak danych”. Przygotowanie pliku z całego roku może potrwać do minuty.
-- **Pobierz podsumowanie (CSV)** – wartości dobowe (widok miesiąca) lub miesięczne (widok roku): poziom minimalny, średni i maksymalny, zużycie, tankowania.
+- Zakładka **Logi**: dane z ostatnich 30 dni – wykres dnia (pomiary) i widok 30 dni (wartości dobowe), zużycie, tankowania, dziennik zdarzeń z ostatnich 30 dni.
+- **Pobierz pomiary (CSV)** – wszystkie pomiary z wybranego dnia lub z ostatnich 30 dni w jednym pliku (separator `;`, przecinek dziesiętny, kodowanie UTF-8 – plik otwiera się bezpośrednio w programie Excel). Dni, w których sterownik nie rejestrował danych, są oznaczone wierszem „brak danych”.
+- **Pobierz podsumowanie (CSV)** – wartości dobowe z ostatnich 30 dni: poziom minimalny, średni i maksymalny, zużycie, tankowania.
 - Brak lub uszkodzenie karty nie zatrzymuje pomiaru ani alarmów (ostatnie 24 h dostępne w pamięci sterownika).
 
 ## 9. Integracja z systemami nadrzędnymi i chmura

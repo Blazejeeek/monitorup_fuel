@@ -53,6 +53,13 @@ Repozytorium: https://github.com/Blazejeeek/monitorup_fuel (gałąź `dev`). Kar
 
 ## Historia wersji
 
+### 0.6.4-dev – w przygotowaniu (karta #139, uproszczenie strony 01.12.2026)
+- Pulpit: poziom, trend i zużycie bez miejsc po przecinku (prąd 1 miejsce), bez wykresu 24 h, tylko używane OUT1–OUT5 i DI1.
+- Logi: tylko ostatnie 30 dni (widok „Ostatnie 30 dni” i „Dzień”, pliki SD, CSV); dziennik zdarzeń – ostatnie 30 dni. Dane na karcie SD bez zmian.
+- Alarmy: aktywny tylko tryb „Własne”, tryby ppoż. widoczne jako nieaktywne.
+- Chmura: tylko przełącznik i stan online/offline (szczegóły nadal w API dla serwisu); pasek stanu „online/offline”.
+- Nazwa płytki: **MonitorUp B8M / HW 1.0** (strona, PROV-INFO, chmura).
+
 ### 0.6.3-dev – w przygotowaniu (karta #139)
 - Hasło panelu z naklejki (unikalne dla egzemplarza) nie wymaga zmiany przy pierwszym logowaniu – pełny dostęp i aktualizacja od razu. Wymuszenie zmiany zostaje tylko dla płytek bez danych fabrycznych (wspólne admin/admin).
 

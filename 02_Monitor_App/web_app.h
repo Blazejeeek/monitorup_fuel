@@ -13,19 +13,19 @@ static const char APP_HTML[] PROGMEM = R"HTML(<!DOCTYPE html><html lang="pl"><he
  <div class="alarmbar" id="ab"><b>ALARM</b><span id="abt"></span><button class="btn red ackb" id="ackb">Kasuj alarm</button></div>
  <div class="warnbar" id="tw"><span>Czas urządzenia nie jest ustawiony. Logi i wykresy wymagają poprawnej daty.</span><button class="btn sec" id="tsync">Ustaw czas z przeglądarki</button></div>
  <div class="grid" id="tanks"></div>
- <div class="card" style="margin-top:16px"><h2>Wyjścia <span class="muted" style="font-size:13px;font-weight:400">OUT1–OUT8</span></h2><div class="outs" id="outs"></div>
- <h2 style="margin-top:16px">Wejścia <span class="muted" style="font-size:13px;font-weight:400">DI1–DI8</span></h2><div class="outs" id="dis"></div></div>
+ <div class="card" style="margin-top:16px"><h2>Wyjścia</h2><div class="outs" id="outs"></div>
+ <h2 style="margin-top:16px">Wejście</h2><div class="outs" id="dis"></div></div>
 </section>
 <section class="page" id="logi">
  <div class="card"><h2>Wykres poziomu</h2>
-  <div class="row"><div><label>Widok</label><select id="lv"><option value="years">Wszystkie lata (do 10)</option><option value="year">Rok – 12 miesięcy</option><option value="month">Miesiąc – kolejne dni</option><option value="day" selected>Dzień – pomiary</option></select></div>
-  <div id="lvy"><label>Rok</label><input type="number" id="ly" min="2020" max="2100" step="1"></div><div id="lvm"><label>Miesiąc</label><input type="month" id="lm"></div><div id="lvd"><label>Dzień</label><input type="date" id="ld"></div>
+  <div class="row"><div><label>Widok</label><select id="lv"><option value="d30">Ostatnie 30 dni</option><option value="day" selected>Dzień – pomiary</option></select></div>
+  <div id="lvd"><label>Dzień</label><input type="date" id="ld"></div>
   <div style="flex:2" class="btns"><button class="btn sm" id="lshow">Pokaż</button><button class="btn sec sm" id="lraw">Pobierz pomiary (CSV)</button><button class="btn sec sm" id="lcsv">Pobierz podsumowanie (CSV)</button></div></div>
   <div class="legend" id="lleg"></div><div class="chartbox"><canvas id="lch" height="320"></canvas><div class="tip" id="ltip"></div></div>
   <p class="muted" style="font-size:12px;margin:6px 0 0" id="lnote"></p></div>
  <div class="card" style="margin-top:16px"><h2><span id="btitle">Zużycie</span> <select id="stk" style="width:auto"></select></h2><div class="chartbox" id="bbox"><canvas id="bch" height="220"></canvas><div class="tip" id="btip"></div></div><div class="live" id="bday" style="display:none"></div></div>
  <div class="grid" style="margin-top:16px">
-  <div class="card"><h2>Dziennik zdarzeń <select id="evm" style="width:auto"></select></h2><div style="max-height:420px;overflow:auto"><table id="evt"></table></div></div>
+  <div class="card"><h2>Dziennik zdarzeń <span class="muted" style="font-size:13px;font-weight:400">ostatnie 30 dni</span><select id="evm" style="display:none"></select></h2><div style="max-height:420px;overflow:auto"><table id="evt"></table></div></div>
   <div class="card"><h2>Pliki na karcie SD</h2><div id="sdinfo" class="muted"></div><div style="max-height:380px;overflow:auto"><table id="sdf"></table></div></div>
  </div>
 </section>
@@ -69,7 +69,6 @@ window.onhashchange=()=>show((location.hash||'#pulpit').slice(1));
 $('lo').onclick=async e=>{e.preventDefault();await post('/api/v1/logout');location='/'};
 
 // ---------- pulpit ----------
-let hist=null;
 function tankSvg(t,i){const h=150,top=20,lv=t.valid?t.pct/100:0,y=top+h-h*lv,c=COL[t.state];
  let m='';for(const [v,col] of [[t.thrCrit,'#ef4444'],[t.thrMin,'#f59e0b'],[t.thrHigh,'#a855f7']]){if(!t.height)break;
  const yy=top+h-h*Math.min(1,Math.max(0,v/t.height));m+=`<line x1="6" x2="22" y1="${yy}" y2="${yy}" stroke="${col}" stroke-width="2"/>`}
@@ -79,29 +78,25 @@ function tankSvg(t,i){const h=150,top=20,lv=t.valid?t.pct/100:0,y=top+h-h*lv,c=C
  <g clip-path="url(#tc${i})"><g class="wave"><path d="M0 ${y} q10 -5 20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 t20 0 V190 H0Z" fill="url(#tg${i})"/></g></g>
  <rect x="24" y="${top}" width="80" height="${h}" rx="12" fill="none" stroke="#2f3d5c" stroke-width="3"/>${m}
  <text x="64" y="${top+h+16}" fill="#8b9bb8" font-size="11" text-anchor="middle">${t.height?fc(t.height,0)+' cm':''}</text></svg>`}
-function trendTxt(t){if(t.trend==null)return '';const a=t.trend>0.3?'↑':t.trend<-0.3?'↓':'→';return `${a} ${fc(t.trend,1)} cm/h`}
-function statsHtml(t,i){if(!t.statsEn||!t.stats)return '';const s=t.stats,u=s.unit,d=u=='l'?0:1;
+function trendTxt(t){if(t.trend==null)return '';const a=t.trend>0.3?'↑':t.trend<-0.3?'↓':'→';return `${a} ${fc(t.trend,0)} cm/h`}
+function statsHtml(t,i){if(!t.statsEn||!t.stats)return '';const s=t.stats,u=s.unit,d=0;
  let f=s.forecast==null?'brak danych':(s.forecast>=365?'> rok':'ok. '+fc(s.forecast,1)+' dni');
  if(s.forecast!=null&&s.forecast<365){const dd=new Date(Date.now()+s.forecast*864e5);f+=` (do ${pad(dd.getDate())}.${pad(dd.getMonth()+1)})`}
  return `<div class="stats"><div>Zużycie dziś<b>${fc(s.today,d)} ${u}</b></div><div>Średnio 7 dni<b>${fc(s.avg7,d)} ${u}/d</b></div>
  <div>Ostatnie tankowanie<b>${s.lastRefT?'+'+fc(s.lastRef,d)+' '+u:'—'}</b>${s.lastRefT?new Date(s.lastRefT*1000).toLocaleDateString('pl-PL'):''}${s.refilling?' (w toku)':''}</div></div>`}
-function spark(i){if(!hist||!hist.tanks[i])return '';const a=hist.tanks[i],v=a.filter(x=>x!=null);if(v.length<2)return '';
- let mn=Math.min(...v),mx=Math.max(...v);if(mx-mn<1){mn-=0.5;mx+=0.5}const W=300,H=40;let p='',st=false;
- a.forEach((x,k)=>{if(x==null){st=false;return}const X=k/(a.length-1)*W,Y=H-2-(x-mn)/(mx-mn)*(H-4);p+=(st?'L':'M')+X.toFixed(1)+' '+Y.toFixed(1);st=true});
- return `<div class="muted" style="font-size:12px;margin-top:10px">Ostatnie 24 h (${fc(mn,1)}–${fc(mx,1)} cm)</div><svg viewBox="0 0 ${W} ${H}" style="width:100%;height:40px"><path d="${p}" fill="none" stroke="${TC[i]}" stroke-width="1.8"/></svg>`}
 function render(s){S=s;let html='',al=[];
- s.tanks.forEach((t,i)=>{if(!t.en)return;if(t.state==2||t.state==3||t.state==6)al.push(t.name+': '+ST[t.state]+(t.state==6&&t.dropCm?' ('+fc(t.dropCm,1)+' cm)':''));
+ s.tanks.forEach((t,i)=>{if(!t.en)return;if(t.state==2||t.state==3||t.state==6)al.push(t.name+': '+ST[t.state]+(t.state==6&&t.dropCm?' ('+fc(t.dropCm,0)+' cm)':''));
  const vol=t.volEn&&t.vol!=null?`<span>Objętość</span><b>${fc(t.vol,0)} / ${fc(t.volTotal,0)} l</b>`:'';
  html+=`<div class="card"><h2>${esc(t.name)}<span class="badge s${t.state==6?2:t.state}">${s.alarm.acked&&[2,3,6].includes(t.state)?'SKASOWANY – ':''}${ST[t.state]}</span></h2><div class="tank">${tankSvg(t,i)}<div style="flex:1">
- <div class="big">${t.valid?fc(t.cm,1):'—'} <small>cm</small></div><div class="pct">${t.valid?fc(t.pct,0)+' %':'brak pomiaru'} <span style="font-size:14px">${trendTxt(t)}</span></div>
- <div class="kv">${vol}<span>Prąd</span><b>${fc(t.mA,2)} mA</b><span>Wejście</span><b>A${t.ch+1}</b>
- <span>Progi</span><b>${fc(t.thrCrit,0)} / ${fc(t.thrMin,0)} / ${fc(t.thrHigh,0)} cm</b></div></div></div>${statsHtml(t,i)}${spark(i)}</div>`});
+ <div class="big">${t.valid?fc(t.cm,0):'—'} <small>cm</small></div><div class="pct">${t.valid?fc(t.pct,0)+' %':'brak pomiaru'} <span style="font-size:14px">${trendTxt(t)}</span></div>
+ <div class="kv">${vol}<span>Prąd</span><b>${fc(t.mA,1)} mA</b><span>Wejście</span><b>A${t.ch+1}</b>
+ <span>Progi</span><b>${fc(t.thrCrit,0)} / ${fc(t.thrMin,0)} / ${fc(t.thrHigh,0)} cm</b></div></div></div>${statsHtml(t,i)}</div>`});
  $('tanks').innerHTML=html;
  $('ab').style.display=s.alarm.active?'flex':'none';$('abt').textContent=al.join(' · ')+(s.alarm.acked?' – skasowany':'');$('ackb').style.display=(s.alarm.acked||s.alarm.auto)?'none':'';
  $('tw').style.display=s.timeOk?'none':'flex';
  const ON=['STAN NORMALNY','OSTRZEŻENIE','ALARM','sygnalizator','usterka zbiorcza','–','–','–'],DN=['kasowanie alarmu','–','–','–','–','–','–','–'];   // przypisanie stałe (0.4.8+), jak na nakładce
- let o='',d='';for(let k=0;k<8;k++){const lit=k==4?!(s.out>>4&1):(s.out>>k&1);   // WY5: przekaznik zasilony = brak usterki - podswietlamy usterke
-  o+=`<div class="o ${lit?'on':''}">OUT${k+1}<br><small>${ON[k]}</small></div>`;d+=`<div class="o ${s.di>>k&1?'on':''}">DI${k+1}<br><small>${DN[k]}</small></div>`}
+ let o='',d='';for(let k=0;k<5;k++){const lit=k==4?!(s.out>>4&1):(s.out>>k&1);   // WY5: przekaznik zasilony = brak usterki - podswietlamy usterke; OUT6-8 i DI2-8 nieuzywane (ukryte, 0.6.4)
+  o+=`<div class="o ${lit?'on':''}">OUT${k+1}<br><small>${ON[k]}</small></div>`}d=`<div class="o ${s.di&1?'on':''}">DI1<br><small>${DN[0]}</small></div>`;
  $('outs').innerHTML=o;$('dis').innerHTML=d;
  const dt=s.timeOk?new Date(s.t*1000).toLocaleString('pl-PL'):'czas nieustawiony',up=s.up,n=s.net;
  $('sb').innerHTML=`<span><b>${dt}</b></span>
@@ -110,11 +105,10 @@ function render(s){S=s;let html='',al=[];
  ${n.mdns?`<span>Adres <b>${esc(n.mdns)}</b></span>`:''}
  <span><i class="dot ${n.ap.on?'g':''}"></i>AP <b>${n.ap.on?esc(n.ap.ssid)+' ('+n.ap.cl+')':'wyłączony'}</b></span>
  <span><i class="dot ${s.sd.ok?'g':''}"></i>SD <b>${s.sd.ok?(s.sd.totalMB-s.sd.usedMB)+' MB wolne':'brak karty'}</b></span>
- <span><i class="dot ${s.cloud&&(s.cloud.st=='ok'||s.cloud.st=='noack')?'g':''}"></i>Chmura <b>${s.cloud?(s.cloud.en?({ok:'połączono',noack:'połączono',ota:'aktualizacja'}[s.cloud.st]||'brak połączenia'):'wyłączona'):''}</b></span><span>Modbus <b>${s.mb}</b></span>
+ <span><i class="dot ${s.cloud&&(s.cloud.st=='ok'||s.cloud.st=='noack')?'g':''}"></i>Chmura <b>${s.cloud?(s.cloud.en?((s.cloud.st=='ok'||s.cloud.st=='noack')?'online':'offline'):'wyłączona'):''}</b></span><span>Modbus <b>${s.mb}</b></span>
  <span>Praca <b>${Math.floor(up/86400)?Math.floor(up/86400)+' d ':''}${Math.floor(up%86400/3600)} h ${Math.floor(up%3600/60)} min</b></span>${s.sn?`<span>SN <b>${esc(s.sn)}</b></span>`:''}<span>v<b>${s.fw}</b></span>`;
  if(window.onStatus)window.onStatus(s)}
 async function tick(){try{const r=await api('/api/v1/status');render(await r.json())}catch(e){if(e!==0)$('sb').textContent='Brak połączenia z urządzeniem…'}}
-async function histLoad(){try{hist=await (await api('/api/v1/history')).json()}catch(e){}}
 $('ackb').onclick=async()=>{await post('/api/v1/alarm/ack');toast('Alarm skasowany');tick()};
 async function tsync(){await post('/api/v1/time',{epoch:Math.floor(Date.now()/1000)});toast('Ustawiono czas z przeglądarki');tick()}
 $('tsync').onclick=tsync;
@@ -182,15 +176,19 @@ function barChart(cv,tip,labels,vals,full,color,unit){const ctx=cv.getContext('2
 // ---------- logi: widoki Dzień / Miesiąc / Rok / Wszystkie lata (zawsze z jednego pliku) ----------
 let logsReady=false,lastRows=null,sumData=null,dayCons=null;
 const MN=['sty','lut','mar','kwi','maj','cze','lip','sie','wrz','paź','lis','gru'];
-function lvShow(){const v=$('lv').value;$('lvy').style.display=v=='year'?'':'none';$('lvm').style.display=v=='month'?'':'none';$('lvd').style.display=v=='day'?'':'none';$('lraw').style.display=v=='years'?'none':'';$('lcsv').style.display=v=='day'?'none':''}
+function lvShow(){const v=$('lv').value;$('lvd').style.display=v=='day'?'':'none';$('lcsv').style.display=v=='day'?'none':''}
+const D30=()=>{const d=new Date();d.setDate(d.getDate()-29);return dstr(d)};   // 0.6.4: logi i dziennik – tylko ostatnie 30 dni
 function logsRaw(){const v=$('lv').value,p=n=>String(n).padStart(2,'0'),t=new Date(),td=`${t.getFullYear()}-${p(t.getMonth()+1)}-${p(t.getDate())}`;let a,b;
- if(v=='day'){a=b=$('ld').value}else if(v=='month'){const [y,m]=($('lm').value||'').split('-').map(Number);if(!y){toast('Wybierz miesiąc',1);return}a=`${y}-${p(m)}-01`;b=`${y}-${p(m)}-${p(new Date(y,m,0).getDate())}`}
+ if(v=='day'){a=b=$('ld').value}else if(v=='d30'){a=D30();b=td}else if(v=='month'){const [y,m]=($('lm').value||'').split('-').map(Number);if(!y){toast('Wybierz miesiąc',1);return}a=`${y}-${p(m)}-01`;b=`${y}-${p(m)}-${p(new Date(y,m,0).getDate())}`}
  else if(v=='year'){const y=+$('ly').value;if(!y){toast('Wybierz rok',1);return}a=`${y}-01-01`;b=`${y}-12-31`}else return;
- if(!a){toast('Wybierz dzień',1);return}if(a>td){toast('Brak danych – wybrany okres jest w przyszłości',1);return}if(b>td)b=td;
+ if(!a){toast('Wybierz dzień',1);return}if(a<D30()){toast('Dostępne są dane z ostatnich 30 dni',1);return}if(a>td){toast('Brak danych – wybrany okres jest w przyszłości',1);return}if(b>td)b=td;
  if(v=='year')toast('Przygotowanie pliku z całego roku może potrwać do minuty');location=`/api/v1/logs/csv?from=${a}&to=${b}`}
 async function logsLoad(){if(!S)return;const v=$('lv').value;lastRows=null;sumData=null;dayCons=null;
  try{if(v=='day'){const d=$('ld').value;const r=await api(`/api/v1/logs?from=${d}&to=${d}`);if(!r.ok){const j=await r.json();toast(j.error||'Błąd',1);return}lastRows=(await r.json()).rows;
    const [y,m]=d.split('-');const q=await api(`/api/v1/summary?view=month&y=${+y}&m=${+m}`);if(q.ok){const j=await q.json();dayCons=j.rows.find(x=>x.k==d||(x.k=='dziś'&&d==dstr(new Date())))||null}}
+  else if(v=='d30'){const n=new Date(),p=new Date(n.getFullYear(),n.getMonth()-1,1),od=D30(),rows=[];let j0=null;
+   for(const d of [p,n]){const r=await api(`/api/v1/summary?view=month&y=${d.getFullYear()}&m=${d.getMonth()+1}`);if(!r.ok)continue;const j=await r.json();j0=j0||j;j0.tanks=j.tanks;j0.catchUp=j0.catchUp||j.catchUp;rows.push(...j.rows)}
+   if(!j0){toast('Brak danych',1);return}j0.rows=rows.filter(r=>r.k=='dziś'||r.k>=od);sumData=j0}
   else{const y=v=='month'?+$('lm').value.slice(0,4):+$('ly').value,m=v=='month'?+$('lm').value.slice(5,7):0;
    const r=await api(`/api/v1/summary?view=${v=='year'?'year':v=='month'?'month':'years'}&y=${y}&m=${m}`);const j=await r.json();if(!r.ok){toast(j.error||'Błąd',1);return}sumData=j}
   drawLogs();drawStats()}catch(e){}}
@@ -203,13 +201,13 @@ function drawLogs(){if(!S)return;const ser=[],thr=[],en=tankOpts();let note='';
   note='Pomiary z pliku dnia (co '+(C&&C.logs?C.logs.intervalMin:5)+' min). Zaznacz myszą fragment, aby powiększyć; dwuklik przywraca całość.';
   lineChart($('lch'),$('ltip'),ser,{thr,unit:'cm',gap:3600})}
  else{if(!sumData)return;const v=$('lv').value,rows=sumData.rows;
-  const lab=rows.map(r=>r.k=='dziś'?'dziś':v=='month'?r.k.slice(8,10):v=='year'?MN[+r.k.slice(5,7)-1]:r.k);
-  const full=rows.map(r=>r.k=='dziś'?'dziś':v=='month'?r.k.split('-').reverse().join('.'):v=='year'?MN[+r.k.slice(5,7)-1]+' '+r.k.slice(0,4):'rok '+r.k);
+  const lab=rows.map(r=>r.k=='dziś'?'dziś':(v=='month'||v=='d30')?r.k.slice(8,10)+'.'+r.k.slice(5,7):v=='year'?MN[+r.k.slice(5,7)-1]:r.k);
+  const full=rows.map(r=>r.k=='dziś'?'dziś':(v=='month'||v=='d30')?r.k.split('-').reverse().join('.'):v=='year'?MN[+r.k.slice(5,7)-1]+' '+r.k.slice(0,4):'rok '+r.k);
   en.forEach(({t,i})=>{const vol=t.volEn,st=sumData.tanks[i];
    if(vol)ser.push({n:t.name+' – średnia objętość',c:TC[i],u:'l',data:rows.map(r=>r.t[i].lAvg)});
    else ser.push({n:t.name+' – średni poziom',c:TC[i],u:'cm',data:rows.map(r=>r.t[i].avg),lo:rows.map(r=>r.t[i].min),hi:rows.map(r=>r.t[i].max)});
    if(vol&&st.height>0)ser.push({n:t.name+' – średnie wypełnienie',c:'#22c55e',u:'%',axis:'r',dash:1,data:rows.map(r=>r.t[i].avg==null?null:Math.max(0,Math.min(100,r.t[i].avg/st.height*100)))})});
-  note=(v=='years'?'Wartości roczne z pliku /stats/lata.csv':v=='year'?'Wartości miesięczne z pliku /stats/rok_RRRR.csv':'Wartości dobowe z pliku /stats/miesiac_RRRR-MM.csv')+
+  note=(v=='d30'?'Wartości dobowe z ostatnich 30 dni':v=='years'?'Wartości roczne z pliku /stats/lata.csv':v=='year'?'Wartości miesięczne z pliku /stats/rok_RRRR.csv':'Wartości dobowe z pliku /stats/miesiac_RRRR-MM.csv')+
    '. Punkt pusty = okres w toku.'+(ser.some(s=>s.lo)?' Pionowy pasek: min–max poziomu.':'')+(sumData.catchUp?' Trwa uzupełnianie podsumowań z wcześniejszych plików – odśwież za chwilę.':'');
   catChart($('lch'),$('ltip'),lab,ser,{partial:rows.map(r=>!r.full),full})}
  $('lleg').innerHTML=ser.map(s=>`<span><i style="background:${s.c}"></i>${esc(s.n)}${s.axis=='r'?' (oś prawa)':''}</span>`).join('')+(thr.length?'<span>progi: przerywane linie</span>':'');
@@ -218,24 +216,24 @@ function drawStats(){if(!S)return;const sel=$('stk'),en=tankOpts();if(!sel.optio
  const i=+(sel.value||0),t=S.tanks[i],vol=t&&t.volEn,u=vol?'l':'cm',v=$('lv').value;
  if(v=='day'){$('bbox').style.display='none';$('bday').style.display='';$('btitle').textContent='Zużycie w dniu';
   const x=dayCons&&dayCons.t[i];$('bday').innerHTML=x?`Zużycie: <b>${fc(vol?x.consL:x.cons,vol?0:1)} ${u}</b><br>Tankowania: <b>${fc(vol?x.refL:x.ref,vol?0:1)} ${u}</b>${dayCons.full?'':'<br>(doba niepełna lub w toku)'}`:'Brak danych dla tego dnia';return}
- $('bbox').style.display='';$('bday').style.display='none';$('btitle').textContent=v=='years'?'Zużycie roczne':v=='year'?'Zużycie miesięczne':'Zużycie dzienne';
+ $('bbox').style.display='';$('bday').style.display='none';$('btitle').textContent=v=='d30'?'Zużycie dzienne – 30 dni':v=='years'?'Zużycie roczne':v=='year'?'Zużycie miesięczne':'Zużycie dzienne';
  if(!sumData)return;const rows=sumData.rows;
- barChart($('bch'),$('btip'),rows.map(r=>r.k=='dziś'?'dziś':v=='month'?r.k.slice(8,10)+'.'+r.k.slice(5,7):v=='year'?MN[+r.k.slice(5,7)-1]:r.k),rows.map(r=>vol?r.t[i].consL:r.t[i].cons),rows.map(r=>r.full),'#38bdf8',u)}
+ barChart($('bch'),$('btip'),rows.map(r=>r.k=='dziś'?'dziś':(v=='month'||v=='d30')?r.k.slice(8,10)+'.'+r.k.slice(5,7):v=='year'?MN[+r.k.slice(5,7)-1]:r.k),rows.map(r=>vol?r.t[i].consL:r.t[i].cons),rows.map(r=>r.full),'#38bdf8',u)}
 function logsCsv(){const v=$('lv').value;if(v=='day'){location=`/api/v1/logs/csv?from=${$('ld').value}&to=${$('ld').value}`;return}
  if(!sumData||!sumData.rows.length){toast('Najpierw pokaż dane',1);return}const en=tankOpts(),n=x=>x==null?'':String(x).replace('.',',');
  let h='okres';en.forEach(({t})=>{const z=t.name.replace(/;/g,',');h+=`;${z} min cm;${z} średnio cm;${z} max cm;${z} średnio l;${z} zużycie cm;${z} zużycie l;${z} tankowania cm;${z} tankowania l`});h+=';pełny okres';
  const lines=[h].concat(sumData.rows.map(r=>r.k+en.map(({i})=>{const x=r.t[i];return ';'+[x.min,x.avg,x.max,x.lAvg,x.cons,x.consL,x.ref,x.refL].map(n).join(';')}).join('')+';'+(r.full?1:0)));
- const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}));a.download='monitorup_'+v+'_'+(v=='years'?'lata':v=='year'?$('ly').value:$('lm').value)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-async function eventsLoad(){const m=$('evm').value;try{const j=await (await api('/api/v1/events'+(m?'?m='+m:''))).json();
- $('evt').innerHTML='<tr><th>Czas</th><th>Typ</th><th>Opis</th></tr>'+j.events.map(e=>`<tr><td style="white-space:nowrap">${tstr(e[0])}</td><td>${esc(e[1])}</td><td>${esc(e[2])}</td></tr>`).join('')}catch(e){}}
+ const a=document.createElement('a');a.href=URL.createObjectURL(new Blob(['﻿'+lines.join('\r\n')],{type:'text/csv'}));a.download='monitorup_'+v+'_'+(v=='d30'?'30dni':v=='years'?'lata':v=='year'?$('ly').value:$('lm').value)+'.csv';a.click();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+async function eventsLoad(){try{const n=new Date(),p=new Date(n.getFullYear(),n.getMonth()-1,1),od=Date.now()/1000-30*86400,ev=[];
+ for(const q of ['',...[n,p].map(d=>'?m='+d.getFullYear()+'-'+pad(d.getMonth()+1))]){const r=await api('/api/v1/events'+q);if(r.ok)ev.push(...(await r.json()).events)}
+ const seen=new Set(),j={events:ev.filter(e=>{const k=e.join('|');if(e[0]<od||seen.has(k))return false;seen.add(k);return true}).sort((a,b)=>b[0]-a[0])};
+ $('evt').innerHTML='<tr><th>Czas</th><th>Typ</th><th>Opis</th></tr>'+(j.events.length?'':'<tr><td colspan="3" class="muted">brak zdarzeń w ostatnich 30 dniach</td></tr>')+j.events.map(e=>`<tr><td style="white-space:nowrap">${tstr(e[0])}</td><td>${esc(e[1])}</td><td>${esc(e[2])}</td></tr>`).join('')}catch(e){}}
 async function filesLoad(){try{const j=await (await api('/api/v1/logs/files')).json();
  $('sdinfo').textContent=j.sd?`Zajęte ${j.usedMB} MB z ${j.totalMB} MB`:'Brak karty SD';
- $('sdf').innerHTML='<tr><th>Dzień</th><th>Rozmiar</th><th></th></tr>'+(j.days||[]).sort().reverse().map(d=>`<tr><td>${d[0]}</td><td>${(d[1]/1024).toFixed(1)} kB</td><td><a href="/api/v1/logs/csv?from=${d[0]}&to=${d[0]}">CSV</a></td></tr>`).join('')}catch(e){}}
-function logsInit(){if(!logsReady){logsReady=true;const d=new Date();$('ld').value=dstr(d);$('lm').value=d.getFullYear()+'-'+pad(d.getMonth()+1);$('ly').value=d.getFullYear();lvShow();
- $('lv').onchange=()=>{lvShow();logsLoad()};$('lshow').onclick=logsLoad;$('lcsv').onclick=logsCsv;$('lraw').onclick=logsRaw;$('stk').onchange=drawStats;
- const sel=$('evm');sel.add(new Option('bieżące (ostatnie 60)',''));
- for(let k=0;k<12;k++){const d=new Date();d.setDate(1);d.setMonth(d.getMonth()-k);const v=d.getFullYear()+'-'+pad(d.getMonth()+1);sel.add(new Option(v,v))}
- sel.onchange=eventsLoad;window.addEventListener('resize',()=>{drawLogs();drawStats()})}
+ $('sdf').innerHTML='<tr><th>Dzień</th><th>Rozmiar</th><th></th></tr>'+(j.days||[]).filter(d=>d[0]>=D30()).sort().reverse().map(d=>`<tr><td>${d[0]}</td><td>${(d[1]/1024).toFixed(1)} kB</td><td><a href="/api/v1/logs/csv?from=${d[0]}&to=${d[0]}">CSV</a></td></tr>`).join('')}catch(e){}}
+function logsInit(){if(!logsReady){logsReady=true;const d=new Date();$('ld').value=dstr(d);$('ld').min=D30();$('ld').max=dstr(d);lvShow();
+ $('lv').onchange=()=>{lvShow();logsLoad()};$('lshow').onclick=()=>{if($('lv').value=='day'&&$('ld').value<D30()){toast('Dostępne są dane z ostatnich 30 dni',1);return}logsLoad()};$('lcsv').onclick=logsCsv;$('lraw').onclick=logsRaw;$('stk').onchange=drawStats;
+ $('evm').style.display='none';window.addEventListener('resize',()=>{drawLogs();drawStats()})}
  logsLoad();eventsLoad();filesLoad()}
 
 // ---------- ustawienia: pola ----------
@@ -339,14 +337,14 @@ window.calib=async(i,p)=>{const cm=N('tlvl'+i);if(isNaN(cm)){toast('Wpisz zmierz
  if(!confirm(`Zapisać bieżący odczyt jako punkt ${p.toUpperCase()} = ${cm} cm cieczy (gęstość ${fc(C.tanks[0].density??1000,0)} kg/m³)?`))return;const j=await post('/api/v1/calibrate',{tank:i,point:p,cm});
  toast(`Zapisano punkt ${p.toUpperCase()}: ${fc(j.x,3)} mA → ${fc(j.water,1)} cm H₂O`);await cfgLoad();settingsShow('przetworniki')};
 
-const ALMODES=[[1,'Zbiornik ppoż. wody'],[2,'Zbiornik ppoż. paliwa'],[0,'Własne']];
+const ALMODES=[[0,'Własne'],[1,'Zbiornik ppoż. wody (nieaktywne)'],[2,'Zbiornik ppoż. paliwa (nieaktywne)']];
 SET.alarmy=el=>{const t=C.tanks[0];const pc=t.pct||[10,20,95];el.innerHTML=`<div class="grid"><div class="card"><h2>${esc(t.name)}</h2>
  ${F.sel('amo0','Tryb alarmu',t.alarmMode??0,ALMODES)}
  <div class="g3">${F.num('ac0','Poziom krytyczny ≤ [%]',pc[0])}${F.num('am0','Poziom minimalny ≤ [%]',pc[1])}${F.num('ah0','Przepełnienie ≥ [%]',pc[2])}</div>
  <div class="live" id="acm0"></div>
  <div class="g2">${F.num('ahy0','Histereza [cm]',t.hyst)}${F.num('ad0','Opóźnienie alarmu [s]',t.delay,1)}</div>
  <div class="g2">${F.num('aht0','Wysokość zbiornika (100 %) [cm]',t.height)}<div></div></div>
- <p class="muted" style="font-size:12px">Progi w % wysokości zbiornika. Zbiorniki ppoż. mają progi stałe (zbiornik powinien być stale pełny); „Własne” – wpisz progi: krytyczny &lt; minimalny &lt; za duży ≤ 100 %.</p></div>
+ <p class="muted" style="font-size:12px">Progi w % wysokości zbiornika: krytyczny &lt; minimalny &lt; przepełnienie ≤ 100 %.</p></div>
  <div class="card"><h2>Sygnalizator akustyczny i kasowanie alarmu</h2>
  <p class="muted" style="font-size:13px">OSTRZEŻENIE (WY2): ciągłe – poziom minimalny, przerywane – awaria czujnika. ALARM (WY3): ciągłe – poziom krytyczny, przerywane – przepełnienie, przerywane szybkie – nagły spadek poziomu.</p>
  <p class="muted" style="font-size:13px">Sygnalizator akustyczny (WY4) włącza się przy stanach ALARM (poziom krytyczny, przepełnienie, nagły spadek poziomu) i przy awarii czujnika – w rytmie migającej kontrolki (poziom krytyczny: sygnał ciągły). Kasowanie: przycisk KASOWANIE ALARMU na wejściu <b>DI1</b>, a także strona, Modbus, chmura Zdalio, API. Kontrolki świecą do ustąpienia przyczyny; nagły spadek poziomu trwa do skasowania – skasowanie kończy ten stan i przywraca wskazanie aktualnego poziomu.</p>
@@ -356,7 +354,7 @@ SET.alarmy=el=>{const t=C.tanks[0];const pc=t.pct||[10,20,95];el.innerHTML=`<div
  const amode=()=>{const m=+V('amo0');if(m&&PR[m])[['ac0',0],['am0',1],['ah0',2]].forEach(([id,k])=>$(id).value=PR[m][k]);
   ['ac0','am0','ah0'].forEach(id=>$(id).disabled=!!m);acm()};
  const acm=()=>{const h=N('aht0');$('acm0').innerHTML=h>0?`Przy wysokości ${fc(h,0)} cm: poziom krytyczny ≤ <b>${fc(N('ac0')*h/100,1)} cm</b> · poziom minimalny ≤ <b>${fc(N('am0')*h/100,1)} cm</b> · przepełnienie ≥ <b>${fc(N('ah0')*h/100,1)} cm</b>`:'Podaj wysokość zbiornika'};
- $('amo0').onchange=amode;['ac0','am0','ah0','aht0'].forEach(id=>$(id).oninput=acm);amode();
+ [...$('amo0').options].forEach(o=>{if(o.value!='0')o.disabled=true});$('amo0').onchange=amode;['ac0','am0','ah0','aht0'].forEach(id=>$(id).oninput=acm);amode();
  $('asv2').onclick=()=>{const m=+V('amo0');const o={alarmMode:m,hyst:N('ahy0'),delay:+V('ad0'),height:N('aht0')};if(!m)o.pct=[N('ac0'),N('am0'),N('ah0')];
   save({tanks:[o,{}],alarm:{reminderMin:+V('arm')}})}};
 
@@ -411,27 +409,14 @@ SET.logi=el=>{el.innerHTML=`<div class="card" style="max-width:560px"><h2>Logi n
  $('lgc').onclick=async()=>{if(confirm('Usunąć WSZYSTKIE logi, dziennik zdarzeń i statystyki z karty SD? Tej operacji nie można cofnąć.')){await post('/api/v1/logs/clear');toast('Usunięto logi')}}};
 
 SET.chmura=el=>{const c=C.cloud,s0=S&&S.cloud||{};
- const CMD={'sys/info':'odczyt danych urządzenia','sys/log':'odczyt dziennika','tank/ack':'kasowanie alarmu','sys/reboot':'restart','sys/ota':'aktualizacja programu','sys/rotate':'wymiana hasła chmury'};
- const live=s=>{const x=s.cloud||{};let h=`Stan: <b>${esc(x.msg||'—')}</b>`;
-  h+=`<br>ID urządzenia (do dodania w Zdalio): <b>${esc(x.hw||'—')}</b>`+(x.host?`<br>Serwer: <b>${esc(x.host)}:${x.port}</b> (z danych fabrycznych)`:'')+
-  (x.since?`<br>Połączono od: <b>${new Date(x.since*1000).toLocaleString('pl-PL')}</b>`:'')+
-  `<br>Wysłane wiadomości: <b>${x.sent||0}</b> · zdarzenia czekające na potwierdzenie: <b>${x.buf||0}</b>${x.lost?` · utracone: <b>${x.lost}</b>`:''}`+
-  `<br>Konfiguracja z chmury: <b>${x.cfgRev?'wersja '+x.cfgRev:'brak'}</b> · najstarsza wersja do cofnięcia: <b>${esc(x.fwMin||'')}</b>`;
-  $('cll')&&($('cll').innerHTML=h);
-  const t=(x.cmds||[]).map(k=>`<tr><td>${k.t>100000?new Date(k.t*1000).toLocaleString('pl-PL'):'—'}</td><td>${esc(CMD[k.name]||k.name)}</td><td>${esc(k.res)}</td></tr>`).join('');
-  $('clc')&&($('clc').innerHTML=t||'<tr><td colspan="3" class="muted">brak</td></tr>')};
- el.innerHTML=`<div class="grid"><div class="card"><h2>Połączenie z chmurą Zdalio</h2><div class="live" id="cll"></div>
- ${s0.id===false?'<p class="muted" style="font-size:13px">Sterownik nie ma danych chmury (nie został zaprogramowany na stanowisku produkcyjnym) – połączenia nie da się włączyć.</p>':''}
- ${F.chk('cle','Połączenie z chmurą (wysyłanie danych i polecenia z aplikacji Zdalio)',c.en)}
- ${F.num('clf','Usterka zbiorcza po [min] bez połączenia',c.faultMin,1)}
- <div class="btns"><button class="btn" id="cls">Zapisz</button></div></div>
- <div class="card"><h2>Co robi chmura</h2><p class="muted" style="font-size:13px;line-height:1.6">Po włączeniu sterownik łączy się szyfrowanym połączeniem wychodzącym (TLS) z serwerem Zdalio i wysyła: stan połączenia, pomiary (domyślnie co 60 s) oraz wszystkie wpisy dziennika zdarzeń, w tym alarmy.<br>
- Z aplikacji Zdalio można tylko to, co pozwala ta strona: odczyt danych i dziennika, kasowanie alarmu, restart, aktualizację programu (tylko pliki podpisane kluczem MonitorUp.pl, także powrót do wcześniejszej wersji) i wybrane ustawienia (nazwa, progi i opóźnienia alarmów, histereza, nagły spadek, odbiorcy e-mail).<br>
- Chmura <b>nie może</b> sterować wyjściami, wyłączać alarmów ani zmieniać sieci, haseł i kalibracji. Każde polecenie z chmury trafia do dziennika zdarzeń.<br>
- Sieć obiektu musi pozwalać na połączenie wychodzące do serwera chmury (port podany wyżej) oraz HTTPS (443) do pobierania aktualizacji.<br>Integracja z BMS: Modbus TCP i API HTTP (bez zmian).</p></div>
- <div class="card"><h2>Ostatnie polecenia z chmury</h2><table><thead><tr><th>Czas</th><th>Polecenie</th><th>Wynik</th></tr></thead><tbody id="clc"></tbody></table></div></div>`;
+ const live=s=>{const x=s.cloud||{},on=x.en&&(x.st=='ok'||x.st=='noack');
+  $('cll')&&($('cll').innerHTML=`<i class="dot ${on?'g':''}"></i> <b>${!x.en?'wyłączona':on?'online':'offline'}</b>`)};
+ el.innerHTML=`<div class="card" style="max-width:560px"><h2>Chmura Zdalio</h2><div class="live" id="cll"></div>
+ ${s0.id===false?'<p class="muted" style="font-size:13px">Sterownik nie ma danych chmury – połączenia nie da się włączyć.</p>':''}
+ ${F.chk('cle','Połączenie z chmurą',c.en)}
+ <div class="btns"><button class="btn" id="cls">Zapisz</button></div></div>`;
  if(S)live(S);window.onStatus=live;
- $('cls').onclick=async()=>{const en=B('cle');try{if(en!==!!c.en){await post('/api/v1/cloud',{en})}await save({cloud:{faultMin:+V('clf')}},en?'Zapisano – łączenie z chmurą':'Zapisano')}catch(e){}}};
+ $('cls').onclick=async()=>{const en=B('cle');try{if(en!==!!c.en){await post('/api/v1/cloud',{en})}toast(en?'Zapisano – łączenie z chmurą':'Zapisano')}catch(e){}}};
 
 SET.mail=el=>{const m=C.mail;const K=[[1,'Poziom krytyczny'],[2,'Przepełnienie'],[4,'Nagły spadek poziomu'],[8,'Awaria czujnika'],[16,'Poziom minimalny'],[32,'Powrót do stanu normalnego'],[64,'Skasowanie alarmu'],[128,'Usterka zbiorcza'],[256,'Raport dzienny']];
  el.innerHTML=`<div class="grid"><div class="card"><h2>Serwer poczty (SMTP)</h2><div class="live">Ostatnia wysyłka: <b>${esc(S&&S.mailMsg||'—')}</b></div>
@@ -531,7 +516,7 @@ async function chpw(a,b,err){err.textContent='';if(a!==b){err.textContent='Hasł
  const r=await fetch('/api/v1/password',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({new:a})});const j=await r.json();if(!r.ok){err.textContent=j.error||'Błąd';return false}return true}
 $('mb').onclick=async()=>{if(await chpw($('m1').value,$('m2').value,$('me')))$('mc').style.display='none'};
 api('/api/v1/session').then(r=>r.json()).then(j=>{if(j.mustChange)$('mc').style.display='flex'});
-onhashchange();tick();setInterval(tick,1500);histLoad().then(tick);setInterval(histLoad,60000);
+onhashchange();tick();setInterval(tick,1500);
 )JS";
 
 static const char MODBUS_CSV[] PROGMEM = R"CSV(typ;adres;adres_SCADA;nazwa;typ_danych;jednostka_opis
