@@ -176,8 +176,8 @@ void alarmLoop() {
   // ---- Wyjscia na stale (0.4.8) ----
   // WY1 zielona: poziom OK, system bez uwag | WY2 pomaranczowa: MINIMALNY | WY3 czerwona: KRYTYCZNY / ZA DUZY / NAGLY SPADEK
   // WY4 buzer: alarm WY3 lub blad czujnika, do wyciszenia (DI1) | WY5 przekaznik usterki zbiorczej: zasilony = brak usterki
-  // 0.5.5 sygnalizacja wg nakladki panelu (NORMA / OSTRZEZENIE / ALARM):
-  //   WY1 NORMA (zielona)        ciagle  = stan normalny
+  // 0.5.5 sygnalizacja wg nakladki panelu (STAN NORMALNY / OSTRZEZENIE / ALARM):
+  //   WY1 STAN NORMALNY (zielona) ciagle  = stan normalny
   //   WY2 OSTRZEZENIE (pomaranczowa) ciagle = poziom minimalny, miga 1x/s = awaria czujnika
   //   WY3 ALARM (czerwona)       ciagle  = poziom krytyczny, miga 1x/s = przepelnienie, miga 4x/s = nagly spadek
   //   WY4 buzer: stany ALARM i awaria czujnika, w rytmie migajacej kontrolki (krytyczny = dzwiek ciagly), do skasowania

@@ -21,7 +21,7 @@ MonitorUp.pl to sterownik do ciągłego pomiaru poziomu i objętości cieczy w z
 ## Najważniejsze cechy
 
 - Pomiar poziomu [cm], wypełnienia [%] i objętości [l] – walec leżący, stojący, prostopadłościan lub tabela przeliczeniowa.
-- Sygnalizacja 3 kontrolkami (NORMA / OSTRZEŻENIE / ALARM), sygnalizator akustyczny, przycisk kasowania alarmu.
+- Sygnalizacja 3 kontrolkami (STAN NORMALNY / OSTRZEŻENIE / ALARM), sygnalizator akustyczny, przycisk kasowania alarmu.
 - Alarmy: poziom minimalny, krytyczny, przepełnienie, **nagły spadek poziomu** (wyciek, pobór nieuprawniony) z czulszym progiem nocnym, awaria czujnika.
 - Styk usterki zbiorczej w logice bezpiecznej (przekaźnik zasilony = brak usterki).
 - Kalibracja jednym pomiarem miarką; korekta gęstości cieczy; opcjonalna tabela kalibracji prądu.
@@ -35,7 +35,7 @@ MonitorUp.pl to sterownik do ciągłego pomiaru poziomu i objętości cieczy w z
 
 | Kontrolka | Światło | Stan |
 |---|---|---|
-| NORMA | ciągłe | stan normalny |
+| STAN NORMALNY | ciągłe | stan normalny |
 | OSTRZEŻENIE | ciągłe | poziom minimalny |
 | OSTRZEŻENIE | przerywane | awaria czujnika |
 | ALARM | ciągłe | poziom krytyczny |

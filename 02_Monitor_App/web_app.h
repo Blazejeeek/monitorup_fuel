@@ -42,7 +42,7 @@ static const char APP_HTML[] PROGMEM = R"HTML(<!DOCTYPE html><html lang="pl"><he
 
 static const char APP_JS[] PROGMEM = R"JS(
 const $=id=>document.getElementById(id);
-const ST=['NORMA','POZIOM MINIMALNY','POZIOM KRYTYCZNY','PRZEPEŁNIENIE','AWARIA CZUJNIKA','WYŁĄCZONY','NAGŁY SPADEK POZIOMU'];
+const ST=['STAN NORMALNY','POZIOM MINIMALNY','POZIOM KRYTYCZNY','PRZEPEŁNIENIE','AWARIA CZUJNIKA','WYŁĄCZONY','NAGŁY SPADEK POZIOMU'];
 const COL=['#22c55e','#f59e0b','#ef4444','#a855f7','#64748b','#64748b','#ef4444'];
 const TC=['#38bdf8','#f59e0b'];
 const fc=(v,d)=>v==null||isNaN(v)?'—':Number(v).toFixed(d).replace('.',',');
@@ -99,7 +99,7 @@ function render(s){S=s;let html='',al=[];
  $('tanks').innerHTML=html;
  $('ab').style.display=s.alarm.active?'flex':'none';$('abt').textContent=al.join(' · ')+(s.alarm.acked?' – skasowany':'');$('ackb').style.display=(s.alarm.acked||s.alarm.auto)?'none':'';
  $('tw').style.display=s.timeOk?'none':'flex';
- const ON=['NORMA','OSTRZEŻENIE','ALARM','sygnalizator','usterka zbiorcza','–','–','–'],DN=['kasowanie alarmu','–','–','–','–','–','–','–'];   // przypisanie stałe (0.4.8+), jak na nakładce
+ const ON=['STAN NORMALNY','OSTRZEŻENIE','ALARM','sygnalizator','usterka zbiorcza','–','–','–'],DN=['kasowanie alarmu','–','–','–','–','–','–','–'];   // przypisanie stałe (0.4.8+), jak na nakładce
  let o='',d='';for(let k=0;k<8;k++){const lit=k==4?!(s.out>>4&1):(s.out>>k&1);   // WY5: przekaznik zasilony = brak usterki - podswietlamy usterke
   o+=`<div class="o ${lit?'on':''}">OUT${k+1}<br><small>${ON[k]}</small></div>`;d+=`<div class="o ${s.di>>k&1?'on':''}">DI${k+1}<br><small>${DN[k]}</small></div>`}
  $('outs').innerHTML=o;$('dis').innerHTML=d;
@@ -360,13 +360,13 @@ SET.alarmy=el=>{const t=C.tanks[0];const pc=t.pct||[10,20,95];el.innerHTML=`<div
   save({tanks:[o,{}],alarm:{reminderMin:+V('arm')}})}};
 
 const FAULTS=[[1,'awaria czujnika (przetwornik odłączony / prąd poza 3,6–21 mA)'],[2,'przetwornik A/C ADS1115 nie odpowiada'],[4,'brak lub błąd karty SD'],[8,'czas nieustawiony (RTC i NTP)'],[16,'brak sieci (Ethernet i WiFi)'],[32,'chmura włączona, ale brak połączenia dłużej niż ustawiony czas (zakładka Chmura)'],[64,'ekspander wyjść PCF8575 nie odpowiada']];
-const OUTFIX=[['WY1','NORMA – kontrolka zielona','stan normalny – praca bez zakłóceń'],['WY2','OSTRZEŻENIE – kontrolka pomarańczowa','światło ciągłe: poziom minimalny · przerywane (1× na sekundę): awaria czujnika'],
+const OUTFIX=[['WY1','STAN NORMALNY – kontrolka zielona','stan normalny – praca bez zakłóceń'],['WY2','OSTRZEŻENIE – kontrolka pomarańczowa','światło ciągłe: poziom minimalny · przerywane (1× na sekundę): awaria czujnika'],
  ['WY3','ALARM – kontrolka czerwona','światło ciągłe: poziom krytyczny · przerywane (1× na sekundę): przepełnienie · przerywane szybkie (4× na sekundę): nagły spadek poziomu'],
  ['WY4','Sygnalizator akustyczny','stany ALARM i awaria czujnika, w rytmie migającej kontrolki (poziom krytyczny – sygnał ciągły); przy poziomie minimalnym nie działa; kasowanie przyciskiem (DI1)'],['WY5','Przekaźnik usterki zbiorczej','zasilony, gdy brak usterki; usterka lub brak zasilania = przekaźnik puszczony (styki zwarte)'],
  ['WY6–WY8','—','nieużywane']];
 SET.wyjscia=el=>{const a=C.alarm;el.innerHTML=`<div class="card"><h2>Wyjścia (przypisanie stałe)</h2><div style="overflow:auto"><table><tr><th>Wyjście</th><th>Funkcja</th><th>Kiedy włączone</th><th>Teraz</th></tr>`+
  OUTFIX.map(([o,f,w],k)=>`<tr><td>${o}</td><td>${f}</td><td class="muted">${w}</td><td id="ol${k}">—</td></tr>`).join('')+`</table></div>
- <p class="muted" style="font-size:12px">Sygnalizacja jak na nakładce panelu. <b>NORMA</b> – stan normalny. <b>OSTRZEŻENIE</b>: ciągłe – poziom minimalny (zaplanować uzupełnienie), przerywane – awaria czujnika (wezwać serwis). <b>ALARM</b>: ciągłe – poziom krytyczny (uzupełnić zbiornik), przerywane – przepełnienie (wstrzymać napełnianie), przerywane szybkie – nagły spadek poziomu (sprawdzić szczelność). Sygnalizator akustyczny pracuje w rytmie migającej kontrolki przy stanach ALARM i awarii czujnika. Wejście DI1: przycisk KASOWANIE ALARMU.</p>
+ <p class="muted" style="font-size:12px">Sygnalizacja jak na nakładce panelu. <b>STAN NORMALNY</b> – praca bez zakłóceń. <b>OSTRZEŻENIE</b>: ciągłe – poziom minimalny (zaplanować uzupełnienie), przerywane – awaria czujnika (wezwać serwis). <b>ALARM</b>: ciągłe – poziom krytyczny (uzupełnić zbiornik), przerywane – przepełnienie (wstrzymać napełnianie), przerywane szybkie – nagły spadek poziomu (sprawdzić szczelność). Sygnalizator akustyczny pracuje w rytmie migającej kontrolki przy stanach ALARM i awarii czujnika. Wejście DI1: przycisk KASOWANIE ALARMU.</p>
  <div class="btns"><button class="btn sec" id="otst">Test wyjść teraz</button></div></div>
  <div class="card" style="margin-top:16px"><h2>Usterka zbiorcza (WY5) – co ją wywołuje</h2><p class="muted" style="font-size:13px">Przekaźnik WY5 puszcza, gdy wystąpi którakolwiek z zaznaczonych przyczyn. Kolor kropki: stan teraz.</p>
  ${FAULTS.map(([b,t])=>`<label class="chk" style="display:flex;align-items:center;gap:8px;margin:6px 0;cursor:pointer"><input type="checkbox" id="fm${b}" ${(a.faultMask??7)&b?'checked':''} style="width:auto"><i class="dot" id="fd${b}"></i>${t}</label>`).join('')}

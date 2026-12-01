@@ -52,6 +52,13 @@ Firmware sterownika poziomu paliwa **MonitorUp.pl** (www.monitorup.pl) na płytc
 - Wycofanie zmiany na `dev` bez przepisywania historii: `git revert <commit>`.
 - Gotowe pliki `.bin` każdej wersji są też w załącznikach karty #139.
 
+## Stan na 01.12.2026 (0.6.1-dev – NIEWYDANA, NIE wgrana; jedna karta #139)
+- Karty sterownika scalone w **#139** (wcześniej #141 naklejki/hasła, #177 rejestr produkcji, #179 chmura, #184 naklejki drzwi). Po stronie Zdalio osobno: #182 (moduł e-tank), #180 (broker).
+- 0.6.1-dev = 0.6.0-dev + nazwa **STAN NORMALNY** zamiast NORMA (naklejki drzwi #184 – decyzja użytkownika 25.11: opisy jak na wzorze). Strefy: PRZEPEŁNIENIE / STAN NORMALNY / POZIOM MINIMALNY / POZIOM KRYTYCZNY.
+- Grafika: naklejki drzwi `grafika/drzwi/` (źródło prawdy, zastępuje nakładkę A4 → `grafika/archiwum/`), naklejka na moduł `grafika/naklejka_gen.py`, animacja `grafika/animacja_gen.py`.
+- Otwarte (decyzja użytkownika): progi w cm i usunięcie trybów ppoż. (PLAN v1 z #184) – naklejki już nie mają % ani ppoż., firmware i dokumenty nadal mają.
+- Płytka testowa odłączona od Pi masim od 25.11 – 0.6.0 z poprawką z 30.11 i 0.6.1-dev nieprzetestowane na sprzęcie.
+
 ## Stan na 19.11.2026 (0.6.0-dev – NIEWYDANA, wgrana na płytkę testową przez USB, karta #179)
 Chmura Zdalio zamiast MQTT dla BMS – opis w FUNKCJE.md (0.6.0-dev) i w planie karty #179. Na płytce (MU-2611-0002, `hw_id` 4MN682PJPCX): start OK, ustawienia i dane fabryczne zachowane, `PROV-CLOUDTEST` → DNS/TCP/TLS OK, logowanie odrzucone (brak konta na brokerze). Pełny test chmury (polecenia, OTA, rotate, cfg) czeka na konto urządzenia i konto testowe mostu na brokerze oraz na hasło panelu płytki na Pi (`MA_PASS`).
 - 30.11.2026 (#139, w 0.6.0-dev): skasowanie alarmu od razu kończy NAGŁY SPADEK (`statsDropAck()` w stats.cpp, wołane z `alarmAck()`); okno wykrywania od `st[i].dropFromMin` (minuta po skasowaniu). Na płytce NIE sprawdzone – płytka odłączona od Pi masim (brak USB i strony od 25.11).
@@ -110,7 +117,7 @@ Karta #177 (rejestr produkcji). Zawiera wszystko z 0.5.5-dev oraz:
 - Zmiana przeliczania poziomu (kalibracja, gęstość, zakres, tabela prądu) → `statsLevelReset()` (stats.cpp): koniec tankowania, `refEndMin`, wstrzymanie spadku na dropMin+1 min. Wykrywanie w web.cpp przez `lvlSig()`.
 - logRow (logger.cpp) sprawdza `SD.exists` pliku dnia – po usunięciu logów zakłada katalogi od nowa.
 - Reset hasła awaryjny: DOWNLOAD (GPIO0) 10 s podczas pracy → admin/admin + sieć fabryczna (AP hasło monitor123), kalibracja zostaje.
-- Nakładka A4: `grafika/nakladka_gen.py` → SVG/PDF/PNG (otwory 22,3 mm, rozstaw do dopasowania do obudowy).
+- Nakładka A4 (zastąpiona 01.12 przez `grafika/drzwi/`): `grafika/archiwum/nakladka_gen.py` → SVG/PDF/PNG (otwory 22,3 mm, rozstaw do dopasowania do obudowy).
 - Testy: `TESTY.md` + `stanowisko/` (sym.py, blink.py, dropen.py, droptest.sh). 16.11 przeszły testy 1–5 i 8; rytmy WY3 zmierzone przez API (pole `out` = faktyczny stan wyjść): 1,00 i 1,99 Hz.
 - Testy 16.11 (0.5.2): wszystkie alarmy + usterka czujnika (ręczne odłączenie A4, `fault.py`) – OK. Zostaje: test 7 (> 21 mA, potrzebne wyjście czynne), pliki podsumowań po północy.
 - Ustawienia płytki testowej zmienione przez użytkownika 16.11 ok. 13:27: wysokość 200 cm, progi 10/20/100 %, gęstość prawdopodobnie 840.

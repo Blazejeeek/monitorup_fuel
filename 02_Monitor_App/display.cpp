@@ -144,11 +144,11 @@ void oledTank(uint8_t i) {
     if (s.vol >= 0) snprintf(p, sizeof(p), "%.0f%% %.0fl", s.pct, s.vol); else snprintf(p, sizeof(p), "%.0f%%", s.pct);
     u8g2.drawStr(0, 52, p);
     uint8_t e = tankEffState(i);
-    static const char *OLN[] = {"NORMA", "MINIMALNY", "KRYTYCZNY", "PRZEPEŁNIENIE", "AWARIA CZUJNIKA", "WYŁĄCZONY", "NAGŁY SPADEK"};   // jak na nakladce (0.5.5)
+    static const char *OLN[] = {"STAN NORMALNY", "MINIMALNY", "KRYTYCZNY", "PRZEPEŁNIENIE", "AWARIA CZUJNIKA", "WYŁĄCZONY", "NAGŁY SPADEK"};   // jak na naklejkach drzwi (0.6.1)
     String stn = e < 7 ? OLN[e] : stateName(e);
     if (isAlarmState(e) && alarmAcked) stn = "SKASOWANY";
     int px = u8g2.getStrWidth(p) + 5;
-    if (px + u8g2.getUTF8Width(stn.c_str()) > 108) { u8g2.setFont(u8g2_font_5x7_tf); if (e == ST_HIGH) stn = "PRZEPELN."; else if (e == ST_DROP) stn = "SPADEK"; }
+    if (px + u8g2.getUTF8Width(stn.c_str()) > 108) { u8g2.setFont(u8g2_font_5x7_tf); if (e == ST_HIGH) stn = "PRZEPELN."; else if (e == ST_DROP) stn = "SPADEK"; else if (e == ST_NORMAL) stn = "NORMALNY"; }
     u8g2.drawUTF8(px, 52, stn.c_str());
   } else {
     u8g2.setFont(u8g2_font_helvB08_te);                 // mniejsza czcionka: napis nie wchodzi na slupek zbiornika (x >= 109)

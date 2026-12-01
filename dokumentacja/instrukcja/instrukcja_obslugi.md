@@ -36,7 +36,7 @@ Panel w drzwiach obudowy zawiera trzy kontrolki stanu, przycisk kasowania alarmu
 
 | Kontrolka | Znaczenie ogólne |
 |---|---|
-| **NORMA** (zielona) | praca bez zakłóceń, poziom w zakresie normalnym |
+| **STAN NORMALNY** (zielona) | praca bez zakłóceń, poziom w zakresie normalnym |
 | **OSTRZEŻENIE** (pomarańczowa) | stan wymagający zaplanowania działania |
 | **ALARM** (czerwona) | stan wymagający natychmiastowego działania |
 
@@ -44,7 +44,7 @@ Panel w drzwiach obudowy zawiera trzy kontrolki stanu, przycisk kasowania alarmu
 
 | Kontrolka | Światło | Stan | Zalecane działanie |
 |---|---|---|---|
-| NORMA | ciągłe | Stan normalny | brak |
+| STAN NORMALNY | ciągłe | Stan normalny | brak |
 | OSTRZEŻENIE | ciągłe | Poziom minimalny | zaplanować uzupełnienie |
 | OSTRZEŻENIE | przerywane | Awaria czujnika | wezwać serwis |
 | ALARM | ciągłe | Poziom krytyczny | uzupełnić zbiornik |
@@ -53,7 +53,7 @@ Panel w drzwiach obudowy zawiera trzy kontrolki stanu, przycisk kasowania alarmu
 
 Światło przerywane – ok. 1 błysk na sekundę; przerywane szybkie – ok. 4 błyski na sekundę.
 
-![Panel sterownika – nakładka na drzwi obudowy](panel_skrot.jpg)
+![Panel sterownika – naklejki na drzwiach obudowy](panel_skrot.jpg)
 
 ![Sygnalizacja stanów](stany.jpg)
 
@@ -82,7 +82,7 @@ Pulpit strony sterownika pokazuje poziom, stan zbiornika oraz bieżący stan wyj
 
 | Pole na pulpicie | Znaczenie (podświetlone = aktywne) |
 |---|---|
-| OUT1 – NORMA | kontrolka NORMA |
+| OUT1 – STAN NORMALNY | kontrolka STAN NORMALNY |
 | OUT2 – OSTRZEŻENIE | kontrolka OSTRZEŻENIE |
 | OUT3 – ALARM | kontrolka ALARM |
 | OUT4 – sygnalizator | sygnalizator akustyczny |
@@ -92,7 +92,7 @@ Pulpit strony sterownika pokazuje poziom, stan zbiornika oraz bieżący stan wyj
 
 ## 4. Obsługa codzienna
 
-1. **NORMA świeci** – nie są wymagane żadne czynności.
+1. **STAN NORMALNY świeci** – nie są wymagane żadne czynności.
 2. **OSTRZEŻENIE świeci** – zaplanować dostawę cieczy; stan ustąpi samoczynnie po uzupełnieniu.
 3. **OSTRZEŻENIE miga** – pomiar jest niewiarygodny; powiadomić serwis. Alarmy poziomu nie działają do czasu usunięcia awarii.
 4. **ALARM świeci lub miga** – nacisnąć KASOWANIE ALARMU, aby wyciszyć sygnalizator, i wykonać działanie z tabeli w rozdz. 3.2. Powiadomić osobę odpowiedzialną za obiekt.
@@ -112,7 +112,7 @@ Pulpit strony sterownika pokazuje poziom, stan zbiornika oraz bieżący stan wyj
 |---|---|---|
 | Zasilanie + / – | 12–24 V DC | napięcie zasilania = napięcie wyjść |
 | A4 | wejście przetwornika 4–20 mA | rezystor pomiarowy 150 Ω |
-| OUT1 (WY1) | kontrolka NORMA | wyjście tranzystorowe, napięcie zasilania |
+| OUT1 (WY1) | kontrolka STAN NORMALNY | wyjście tranzystorowe, napięcie zasilania |
 | OUT2 (WY2) | kontrolka OSTRZEŻENIE | j.w. |
 | OUT3 (WY3) | kontrolka ALARM | j.w. |
 | OUT4 (WY4) | sygnalizator akustyczny | j.w. |
@@ -173,7 +173,7 @@ Progi wyrażone są w % wysokości zbiornika (podgląd w cm). Fabrycznie: hister
 
 Alarm zadziała, gdy poziom spadnie o zadaną wartość w zadanym czasie (fabrycznie 3 cm w 10 min). W oknie nocnym (fabrycznie 22:00–6:00) obowiązuje czulszy próg (1 cm). Tankowanie jest rozpoznawane automatycznie i nie powoduje fałszywych alarmów.
 
-Stan NAGŁY SPADEK trwa do skasowania alarmu. Skasowanie od razu kończy ten stan – kontrolki, wyświetlacz i strona pokazują stan wynikający z aktualnego poziomu (np. NORMA albo POZIOM MINIMALNY). Dalszy spadek o zadaną wartość, liczony od poziomu w chwili skasowania, uruchomi alarm ponownie.
+Stan NAGŁY SPADEK trwa do skasowania alarmu. Skasowanie od razu kończy ten stan – kontrolki, wyświetlacz i strona pokazują stan wynikający z aktualnego poziomu (np. STAN NORMALNY albo POZIOM MINIMALNY). Dalszy spadek o zadaną wartość, liczony od poziomu w chwili skasowania, uruchomi alarm ponownie.
 
 ### 7.6 Kasowanie i usterka zbiorcza
 
@@ -343,7 +343,7 @@ Zapis progów 100–102 przełącza tryb alarmów na „własne”; wymagana kol
 
 | Kod | Nazwa w protokole | Stan na panelu |
 |---|---|---|
-| 0 | NORMALNY | NORMA – stan normalny |
+| 0 | NORMALNY | STAN NORMALNY |
 | 1 | MINIMALNY | OSTRZEŻENIE – poziom minimalny |
 | 2 | KRYTYCZNY | ALARM – poziom krytyczny |
 | 3 | ZA DUŻY | ALARM – przepełnienie |

@@ -53,6 +53,10 @@ Repozytorium: https://github.com/Blazejeeek/monitorup_fuel (gałąź `dev`). Kar
 
 ## Historia wersji
 
+### 0.6.1-dev – w przygotowaniu (karta #139, zgodność z naklejkami)
+- Nazwa stanu i kontrolki WY1: **STAN NORMALNY** (było NORMA) – jak na naklejkach drzwi (#184) i naklejce na module; strona (pulpit, wyjścia, opisy), OLED (przy braku miejsca „NORMALNY”), e-mail, instrukcja, karta katalogowa, animacja stanów. Modbus/API/CSV bez zmian (kod 0 = NORMALNY).
+- Grafika w repo: naklejki drzwi `grafika/drzwi/naklejki_gen.py` (obudowa 330×400, 3 naklejki, mapa wiercenia), naklejka na moduł B8M `grafika/naklejka_gen.py`; dawna nakładka A4 w `grafika/archiwum/`.
+
 ### 0.6.0-dev – w przygotowaniu (karta #179, chmura Zdalio zamiast MQTT dla BMS)
 - **Usunięty klient MQTT konfigurowany przez użytkownika** (zakładka MQTT, sekcja `mqtt` w API i kopii – przy wczytaniu pomijana). Pola `mqtt*` zostają w strukturze ustawień jako nieużywane. Integracja BMS: Modbus TCP i API (bez zmian).
 - **Chmura Zdalio** (`cloud.cpp`): jeden przełącznik w Ustawieniach → Chmura (domyślnie wyłączony; bez danych fabrycznych nieaktywny), stan połączenia (11 stanów), ID urządzenia `hw_id` z MAC, ostatnie polecenia. MQTT przez TLS (CA Zdalio + ISRG Root X1) do serwera z danych fabrycznych, login `hw_id`, hasło z produkcji. Tematy `e-tank/<hw_id>/v1/…`: `status` (LWT), `info`, `tele/tank`, `tele/sys` (co 60 s), `evt/alarm|tank|sys|log` (każdy wpis dziennika, bufor 200 w PSRAM do `ack`), `res`.

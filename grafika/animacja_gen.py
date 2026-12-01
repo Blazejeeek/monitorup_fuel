@@ -41,13 +41,13 @@ for i in range(int(FPS * LOOP)):
     for k, (title, todo, tcol, modes) in enumerate(STATES):
         x0, y0 = 20 + (k % 3) * (PW + 10), 70 + (k // 3) * (PH + 15)
         d.rounded_rectangle((x0, y0, x0 + PW, y0 + PH), 12, fill=PANEL, outline=LINE, width=2)
-        for j, ((col, dim), lab, m) in enumerate(zip((GRN, AMB, RED), ("NORMA", "OSTRZEŻENIE", "ALARM"), modes)):
+        for j, ((col, dim), lab, m) in enumerate(zip((GRN, AMB, RED), ("STAN\nNORMALNY", "OSTRZEŻENIE", "ALARM"), modes)):
             cx, cy = x0 + 55 + j * 95, y0 + 75
             lit = on(m, t)
             if lit:
                 d.ellipse((cx - 40, cy - 40, cx + 40, cy + 40), fill=dim)
             d.ellipse((cx - 30, cy - 30, cx + 30, cy + 30), fill=col if lit else "#070c18", outline=col, width=3)
-            d.text((cx, cy + 50), lab, font=f_l, fill=col, anchor="mm")
+            d.multiline_text((cx, cy + 56), lab, font=f_l, fill=col, anchor="mm", align="center", spacing=1)
         # zbiornik: strefy jako pasek z boku, wypełnienie w kolorze stanu
         tx, ty, tw, th = x0 + PW / 2 - 60, y0 + 158, 120, 62
         r = th // 3
@@ -76,7 +76,7 @@ for i in range(int(FPS * LOOP)):
                       fill="#1c2942", outline=MUTED)
         d.text((x0 + PW / 2, y0 + 262), title, font=f_b, fill=tcol, anchor="mm")
         d.text((x0 + PW / 2, y0 + 290), todo, font=f_s, fill=TXT, anchor="mm")
-        how = {(1, 0, 0): "NORMA – światło ciągłe", (0, 1, 0): "OSTRZEŻENIE – światło ciągłe",
+        how = {(1, 0, 0): "STAN NORMALNY – światło ciągłe", (0, 1, 0): "OSTRZEŻENIE – światło ciągłe",
                (0, 2, 0): "OSTRZEŻENIE – przerywane", (0, 0, 1): "ALARM – światło ciągłe",
                (0, 0, 2): "ALARM – przerywane", (0, 0, 4): "ALARM – przerywane szybkie"}[modes]
         d.text((x0 + PW / 2, y0 + 322), how, font=f_s, fill=MUTED, anchor="mm")

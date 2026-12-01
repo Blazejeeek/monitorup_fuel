@@ -79,7 +79,7 @@ static const char *kindAction(uint16_t k) {
 }
 static const char *panelState(uint8_t s) {
   switch (s) {
-    case ST_NORMAL: return "NORMA – stan normalny";
+    case ST_NORMAL: return "STAN NORMALNY";
     case ST_MIN: return "OSTRZEŻENIE – poziom minimalny";
     case ST_FAULT: return "OSTRZEŻENIE – awaria czujnika";
     case ST_CRIT: return "ALARM – poziom krytyczny";
