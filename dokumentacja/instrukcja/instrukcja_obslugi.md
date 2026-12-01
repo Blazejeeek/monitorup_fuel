@@ -133,8 +133,8 @@ Pulpit strony sterownika pokazuje poziom, stan zbiornika oraz bieżący stan wyj
 ## 6. Pierwsze uruchomienie
 
 1. Po włączeniu zasilania wyświetlacz pokazuje logo, wersje SW/HW, a sterownik krótko testuje wyjścia (zapalają się kolejno kontrolki).
-2. Połączyć się z siecią Wi-Fi sterownika **MonitorUp-XXXX** (hasło fabryczne `monitor123`) i otworzyć `http://192.168.4.1`. Przy podłączonym Ethernecie z DHCP adres sterownika widać na ekranie sieci wyświetlacza.
-3. Zalogować się: użytkownik `admin`, hasło `admin`. Sterownik wymusza zmianę hasła przy pierwszym logowaniu.
+2. Połączyć się z siecią Wi-Fi sterownika **MonitorUp.pl-XXXX** (hasło z naklejki „Dane dostępowe” wewnątrz obudowy) i otworzyć adres z naklejki, np. `http://monitorup-xxxx.local` (rezerwowo `http://192.168.4.1`). Ten sam adres działa w sieci lokalnej po podłączeniu Ethernetu lub Wi-Fi; jest też na ekranie sieci wyświetlacza.
+3. Zalogować się: użytkownik `admin`, hasło panelu z naklejki. Sterownik wymusza zmianę hasła przy pierwszym logowaniu.
 4. W **Ustawienia → Sieć** ustawić Ethernet lub Wi-Fi (DHCP lub adres stały) oraz tryb punktu dostępowego (zawsze / awaryjnie / wyłączony). Zmiana sieci powoduje restart.
 5. W **Ustawienia → Data i czas** sprawdzić datę i godzinę (zegar RTC z podtrzymaniem, synchronizacja NTP).
 6. Skonfigurować zbiornik, czujnik i alarmy (rozdz. 7), a następnie wykonać kalibrację.

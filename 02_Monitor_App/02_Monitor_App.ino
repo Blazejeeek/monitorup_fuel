@@ -129,7 +129,7 @@ void setup() {
 
   logEvent("SYSTEM", String("Start v" FW_VERSION " (") + resetName() + ")" + (fabSn()[0] ? String(", ") + fabSn() : String("")));
   if (fabState == FAB_EE_ONLY) logEvent("SYSTEM", String("Brak danych fabrycznych w pamięci (numer ") + fabSn() + " z kopii EEPROM) – wymagane programowanie serwisowe");
-  Serial.printf("Strona WWW: http://%s.local, AP http://192.168.4.1 (%s)\n", MDNS_NAME, cfg.apSsid);
+  Serial.printf("Strona WWW: http://%s.local, AP http://192.168.4.1 (%s)\n", netMdnsName(), cfg.apSsid);
 }
 
 void loop() {

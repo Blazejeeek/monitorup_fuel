@@ -36,7 +36,7 @@ Pominięte: foldery `build/` (artefakty kompilacji, ok. 75 MB, i tak były stars
 - **Progi alarmowe (cm):** KRYTYCZNY < MINIMALNY < ZA DUŻY, histereza, opóźnienie.
 - **Wyjścia alarmowe:** OUT1 syrena, OUT2 lampka, OUT3 alarm zbiorczy (przypisanie dowolne), **programowy PWM** 100 Hz (jasność przed/po skasowaniu), tryb przerywany, sterowanie ręczne, opcjonalnie sprzętowy PWM lampki na GPIO13/14/21. Kasowanie: DI1, strona, Modbus, MQTT, API; przypomnienie po X min.
 - **Start:** logo **MONITOR APP + www.monitorapp.pl** na OLED przez 5 s, w tym czasie test wyjść (pomijany po restarcie programowym).
-- **Sieć:** Ethernet + WiFi (DHCP/statyczny), Access Point (zawsze / awaryjnie / wył.), mDNS `monitor.local`.
+- **Sieć:** Ethernet + WiFi (DHCP/statyczny), Access Point (zawsze / awaryjnie / wył.), mDNS `monitorup-xxxx.local` (od 0.6.2, końcówka MAC).
 - **Czas:** DS3231 + NTP (2 serwery), strefa Polska z czasem letnim.
 - **Logi na SD:** dzienne CSV, dziennik zdarzeń, rotacja, historia 24 h w PSRAM; wykresy i eksport CSV na stronie.
 - **Statystyki zużycia:** zużycie dzienne, wykrywanie tankowań, średnie 7/30 dni, prognoza „wystarczy na X dni”, **alarm nagłego spadku** (Y cm w T min + okno nocne).
@@ -85,7 +85,7 @@ Jeśli wgrywanie przez USB nie startuje: przytrzymaj DOWNLOAD i naciśnij RESET.
 
 ## 6. Dostęp do urządzenia
 
-- Strona: `http://<IP>` (urządzenie w LAN: 192.168.0.12) lub `http://monitor.local`.
+- Strona: `http://<IP>` (urządzenie w LAN: 192.168.0.12) lub `http://monitorup-xxxx.local`.
 - Awaryjnie WiFi AP `MonitorApp-XXXX`, strona `http://192.168.4.1`.
 - Log szeregowy: USB, 115200 bps.
 - Zapomniane hasło: przytrzymaj DOWNLOAD 10 s → login, hasło i sieć wracają do fabrycznych (kalibracja zostaje).

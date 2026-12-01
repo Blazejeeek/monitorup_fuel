@@ -169,7 +169,7 @@ void oledNet() {
   u8g2.setFont(u8g2_font_5x7_tf);
   String l1 = "ETH: " + String(!cfg.ethEn ? "wylaczony" : ethHasIp() ? ETH.localIP().toString().c_str() : (ETH.linkUp() ? "brak IP" : "brak kabla"));
   String l2 = "WiFi: " + String(!cfg.wifiEn ? "wylaczone" : wifiHasIp() ? (WiFi.localIP().toString() + " " + String(WiFi.RSSI()) + "dBm").c_str() : "laczenie...");
-  String l3 = "AP: " + String(apOn ? WiFi.softAPIP().toString().c_str() : "wylaczony");
+  String l3 = String(netMdnsName()) + ".local" + (apOn ? " +AP" : "");   // 0.6.2: adres z naklejki
   String l4 = "Chmura: " + cloudShortText();                  // 0.6.0
   u8g2.drawStr(0, 18, l1.c_str());
   u8g2.drawStr(0, 26, l2.c_str());

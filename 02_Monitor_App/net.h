@@ -2,7 +2,8 @@
 #pragma once
 #include <Arduino.h>
 
-#define MDNS_NAME "monitor"
+// 0.6.2: nazwa mDNS egzemplarza z końcówki MAC (jak SSID AP): monitorup-4acc -> http://monitorup-4acc.local
+const char *netMdnsName();
 
 extern bool ethStarted;
 extern bool apOn;

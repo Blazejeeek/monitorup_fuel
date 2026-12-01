@@ -52,7 +52,11 @@ Firmware sterownika poziomu paliwa **MonitorUp.pl** (www.monitorup.pl) na płytc
 - Wycofanie zmiany na `dev` bez przepisywania historii: `git revert <commit>`.
 - Gotowe pliki `.bin` każdej wersji są też w załącznikach karty #139.
 
-## Stan na 01.12.2026 (0.6.1-dev – NIEWYDANA, NIE wgrana; jedna karta #139)
+## Stan na 01.12.2026 (0.6.2-dev – NIEWYDANA, wgrana na płytkę testową przez USB 14:29)
+- 0.6.2-dev: mDNS `monitorup-xxxx.local` per egzemplarz (`netMdnsName()` w net.cpp) – adres na naklejce dostępowej (rejestr-produkcji `tools/etykiety.py`).
+- Rejestr produkcji: sejf haseł (escrow RSA), `--stanowisko-testowe`, nowe naklejki 50×40 (produkcja.py 1.6+).
+
+## Stan na 01.12.2026 (0.6.1-dev)
 - Karty sterownika scalone w **#139** (wcześniej #141 naklejki/hasła, #177 rejestr produkcji, #179 chmura, #184 naklejki drzwi). Po stronie Zdalio osobno: #182 (moduł e-tank), #180 (broker).
 - 0.6.1-dev = 0.6.0-dev + nazwa **STAN NORMALNY** zamiast NORMA (naklejki drzwi #184 – decyzja użytkownika 25.11: opisy jak na wzorze). Strefy: PRZEPEŁNIENIE / STAN NORMALNY / POZIOM MINIMALNY / POZIOM KRYTYCZNY.
 - Grafika: naklejki drzwi `grafika/drzwi/` (źródło prawdy, zastępuje nakładkę A4 → `grafika/archiwum/`), naklejka na moduł `grafika/naklejka_gen.py`, animacja `grafika/animacja_gen.py`.

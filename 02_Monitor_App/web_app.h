@@ -107,6 +107,7 @@ function render(s){S=s;let html='',al=[];
  $('sb').innerHTML=`<span><b>${dt}</b></span>
  <span><i class="dot ${n.eth.ip?'g':''}"></i>Ethernet <b>${n.eth.en?(n.eth.ip||(n.eth.link?'brak IP':'brak kabla')):'wyłączony'}</b></span>
  <span><i class="dot ${n.wifi.ip?'g':''}"></i>WiFi <b>${n.wifi.en?(n.wifi.ip?n.wifi.ip+' ('+n.wifi.rssi+' dBm)':'łączenie…'):'wyłączone'}</b></span>
+ ${n.mdns?`<span>Adres <b>${esc(n.mdns)}</b></span>`:''}
  <span><i class="dot ${n.ap.on?'g':''}"></i>AP <b>${n.ap.on?esc(n.ap.ssid)+' ('+n.ap.cl+')':'wyłączony'}</b></span>
  <span><i class="dot ${s.sd.ok?'g':''}"></i>SD <b>${s.sd.ok?(s.sd.totalMB-s.sd.usedMB)+' MB wolne':'brak karty'}</b></span>
  <span><i class="dot ${s.cloud&&(s.cloud.st=='ok'||s.cloud.st=='noack')?'g':''}"></i>Chmura <b>${s.cloud?(s.cloud.en?({ok:'połączono',noack:'połączono',ota:'aktualizacja'}[s.cloud.st]||'brak połączenia'):'wyłączona'):''}</b></span><span>Modbus <b>${s.mb}</b></span>

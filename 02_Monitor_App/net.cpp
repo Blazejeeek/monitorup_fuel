@@ -4,11 +4,22 @@
 #include <WiFi.h>
 #include <ETH.h>
 #include <ESPmDNS.h>
+#include <esp_mac.h>
 #include "hw.h"
 #include "config.h"
 
 bool ethStarted = false;
 bool apOn = false;
+
+const char *netMdnsName() {
+  static char n[20] = "";
+  if (!n[0]) {
+    uint8_t mac[6];
+    esp_read_mac(mac, ESP_MAC_WIFI_STA);
+    snprintf(n, sizeof(n), "monitorup-%02x%02x", mac[4], mac[5]);
+  }
+  return n;
+}
 
 bool ethHasIp() { return ethStarted && ETH.linkUp() && ETH.localIP() != IPAddress(0, 0, 0, 0); }
 bool wifiHasIp() { return cfg.wifiEn && WiFi.status() == WL_CONNECTED; }
@@ -47,7 +58,7 @@ void netBegin() {
   delay(50);
 
   WiFi.persistent(false);
-  WiFi.setHostname(MDNS_NAME);
+  WiFi.setHostname(netMdnsName());
   applyWifiMode();
 
   if (cfg.wifiEn && cfg.wifiSsid[0]) {
@@ -57,7 +68,7 @@ void netBegin() {
     Serial.printf("WiFi: lacze z %s\n", cfg.wifiSsid);
   }
 
-  if (MDNS.begin(MDNS_NAME)) MDNS.addService("http", "tcp", 80);
+  if (MDNS.begin(netMdnsName())) MDNS.addService("http", "tcp", 80);
 }
 
 // Wywolywane co 1 s: log zmian IP, AP "tylko awaryjnie"

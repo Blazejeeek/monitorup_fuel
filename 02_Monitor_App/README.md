@@ -6,7 +6,7 @@ Plan: [PLAN.md](PLAN.md) · API: [API.md](API.md) · Modbus: [MODBUS.md](MODBUS.
 
 | | |
 |---|---|
-| Strona | `http://<IP Ethernet lub WiFi>` (IP na OLED → ekran sieci) lub `http://monitor.local` |
+| Strona | `http://<IP Ethernet lub WiFi>` (IP na OLED → ekran sieci) lub `http://monitorup-xxxx.local` (końcówka MAC, jak SSID AP – od 0.6.2) |
 | WiFi AP | SSID `MonitorUp-XXXX` (urządzenia sprzed 0.4.0 zachowują zapisaną nazwę), hasło domyślne `monitor123`, strona `http://192.168.4.1` |
 | Logowanie | domyślnie `admin` / `admin` (wymuszona zmiana przy pierwszym logowaniu) |
 | Zapomniane hasło | przytrzymaj **DOWNLOAD** 10 s (odliczanie na OLED) → login, hasło i sieć fabryczne, kalibracja zostaje |

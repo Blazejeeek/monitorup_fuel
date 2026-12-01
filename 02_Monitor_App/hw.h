@@ -4,9 +4,9 @@
 #include <Wire.h>
 #include <freertos/semphr.h>
 
-#define FW_VERSION "0.6.1-dev"
-#define FW_NUM     61              // numer wersji: rejestr Modbus 0, info chmury, znacznik w obrazie (61 = 0.6.1)
-#define FW_NUM_STR "61"            // ten sam numer jako tekst (znacznik MUFWTAG1 w cloud.cpp)
+#define FW_VERSION "0.6.2-dev"
+#define FW_NUM     62              // numer wersji: rejestr Modbus 0, info chmury, znacznik w obrazie (62 = 0.6.2)
+#define FW_NUM_STR "62"            // ten sam numer jako tekst (znacznik MUFWTAG1 w cloud.cpp)
 // Najstarsza wersja, do ktorej chmura moze cofnac program (pierwsza z obsluga chmury Zdalio). Podnosimy ja w nowym
 // firmware, gdy starsza wersja ma luke bezpieczenstwa - cofniecie ponizej przejdzie wtedy tylko lokalnie albo przez USB.
 #define FW_MIN     "0.6.0"

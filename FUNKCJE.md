@@ -53,6 +53,9 @@ Repozytorium: https://github.com/Blazejeeek/monitorup_fuel (gałąź `dev`). Kar
 
 ## Historia wersji
 
+### 0.6.2-dev – w przygotowaniu (karta #139)
+- Adres mDNS egzemplarza `monitorup-<2 ostatnie bajty MAC>.local` (było wspólne `monitor.local` – kolizje przy kilku sterownikach w sieci); ten sam adres na naklejce „Dane dostępowe”, na pasku stanu strony, na ekranie sieci OLED i w `/api/v1/status` (`net.mdns`). Sprawdzone na płytce: strona otwiera się pod `http://monitorup-4acc.local` przez Wi-Fi sterownika.
+
 ### 0.6.1-dev – w przygotowaniu (karta #139, zgodność z naklejkami)
 - Nazwa stanu i kontrolki WY1: **STAN NORMALNY** (było NORMA) – jak na naklejkach drzwi (#184) i naklejce na module; strona (pulpit, wyjścia, opisy), OLED (przy braku miejsca „NORMALNY”), e-mail, instrukcja, karta katalogowa, animacja stanów. Modbus/API/CSV bez zmian (kod 0 = NORMALNY).
 - Grafika w repo: naklejki drzwi `grafika/drzwi/naklejki_gen.py` (obudowa 330×400, 3 naklejki, mapa wiercenia), naklejka na moduł B8M `grafika/naklejka_gen.py`; dawna nakładka A4 w `grafika/archiwum/`.

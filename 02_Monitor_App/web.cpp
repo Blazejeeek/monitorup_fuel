@@ -296,6 +296,7 @@ static void hStatus() {
     if (st[i].drop) jnum(t["dropCm"], st[i].dropAmount, 1);
   }
   JsonObject n = d["net"].to<JsonObject>();
+  n["mdns"] = String(netMdnsName()) + ".local";
   JsonObject e = n["eth"].to<JsonObject>();
   e["en"] = (bool)cfg.ethEn; e["link"] = ethStarted && ETH.linkUp();
   e["ip"] = ethHasIp() ? ETH.localIP().toString() : "";
